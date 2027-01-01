@@ -21,6 +21,14 @@ class UpdateOwnerRequest extends FormRequest
         return auth()->user()->role === 'admin' || auth()->user()->id === $owner->user_id;
     }
 
+    // Status akun hanya boleh diubah admin.
+    protected function prepareForValidation(): void
+    {
+        if (auth()->user()?->role !== 'admin') {
+            $this->merge(['status' => $this->route('owner')->status]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      */

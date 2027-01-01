@@ -13,7 +13,10 @@ Route::get('/', function () {
 });
 
 // Dashboard per role
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'aktif'])->group(function () {
+
+    Route::get('/dashboard', fn () => redirect()->route(auth()->user()->role.'.dashboard'))
+        ->name('dashboard');
 
     Route::get('/admin/dashboard', [DashboardController::class, 'admin'])
         ->middleware('role:admin')->name('admin.dashboard');
@@ -35,7 +38,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Modul Master Data & Manajemen yang Khusus untuk Admin
-    Route::middleware(['admin'])->group(function () {
+    Route::middleware('role:admin')->group(function () {
         // Manajemen User
         Route::resource('admin/users', UserController::class)->names('admin.users');
 
@@ -52,13 +55,13 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Frontend CRUD master data (admin)
-Route::name('web.')->middleware(['auth', 'role:admin'])->group(function () {
+Route::name('web.')->middleware(['auth', 'aktif', 'role:admin'])->group(function () {
     Route::resource('material', \App\Http\Controllers\Web\MaterialController::class)->except('show');
     Route::resource('kategori', \App\Http\Controllers\Web\CategoryController::class)->except('show')->parameters(['kategori' => 'kategori']);
 });
 
 // Form transaksi (admin dan sekretaris)
-Route::name('web.')->middleware(['auth', 'role:admin,sekretaris'])->group(function () {
+Route::name('web.')->middleware(['auth', 'aktif', 'role:admin,sekretaris'])->group(function () {
     Route::resource('material-masuk', \App\Http\Controllers\Web\MaterialMasukController::class)->except('show')->parameters(['material-masuk' => 'id']);
     Route::resource('material-keluar', \App\Http\Controllers\Web\MaterialKeluarController::class)->except('show')->parameters(['material-keluar' => 'id']);
 });

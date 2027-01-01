@@ -33,6 +33,24 @@ class User extends Authenticatable
         ];
     }
 
+    // Samakan tabel profil (sekretaris/owner) dengan role akun.
+    public function sinkronProfil(): void
+    {
+        foreach (['sekretaris' => Secretary::class, 'owner' => Owner::class] as $role => $model) {
+            if ($this->role !== $role) {
+                $model::where('user_id', $this->id)->delete();
+                continue;
+            }
+
+            $model::updateOrCreate(['user_id' => $this->id], [
+                'nama' => $this->name,
+                'username' => $this->username,
+                'email' => $this->email,
+                'password' => $this->password,
+            ]);
+        }
+    }
+
     // Sekretaris dan owner punya kolom status di tabel profil masing-masing.
     public function isActive(): bool
     {
