@@ -76,6 +76,18 @@ abstract class TransaksiController extends Controller
             $jumlah = (int) ($data['jumlah'] ?? $transaksi->jumlah);
             $harga = $data['harga_satuan'] ?? $transaksi->harga_satuan;
 
+            // Keluar: harga dikosongkan, atau material diganti tanpa mengetik harga baru
+            // (form edit masih membawa harga lama) -> pakai harga masuk terakhir.
+            if ($this->arah === -1) {
+                $kosong = array_key_exists('harga_satuan', $data) && $data['harga_satuan'] === null;
+                $gantiMaterial = $materialBaru !== (int) $materialLama
+                    && (float) $harga === (float) $transaksi->harga_satuan;
+
+                if ($kosong || $gantiMaterial) {
+                    $harga = $data['harga_satuan'] = $this->hargaTerakhir($materialBaru);
+                }
+            }
+
             // Batalkan pengaruh data lama, lalu terapkan data baru.
             $selisih = [$materialLama => -$this->arah * $transaksi->jumlah];
             $selisih[$materialBaru] = ($selisih[$materialBaru] ?? 0) + $this->arah * $jumlah;
@@ -110,8 +122,8 @@ abstract class TransaksiController extends Controller
 
         // Harga barang masuk wajib diisi. Harga keluar boleh kosong (pakai harga masuk terakhir).
         $harga = match (true) {
-            $ubah => ['sometimes', 'required'],
-            $this->arah === 1 => ['required'],
+            $this->arah === 1 => $wajib,
+            $ubah => ['sometimes', 'nullable'],
             default => ['nullable'],
         };
 
