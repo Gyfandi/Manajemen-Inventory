@@ -37,16 +37,11 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // Cek status keaktifan jika user adalah sekretaris
-        $user = Auth::user();
-        if ($user->role === 'sekretaris') {
-            $secretary = \App\Models\Secretary::where('user_id', $user->id)->first();
-            if ($secretary && $secretary->status === 'nonaktif') {
-                Auth::logout();
-                throw ValidationException::withMessages([
-                    'username' => 'Akun sekretaris Anda dinonaktifkan. Silakan hubungi Administrator.',
-                ]);
-            }
+        if (! Auth::user()->isActive()) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'username' => 'Akun Anda dinonaktifkan. Silakan hubungi Administrator.',
+            ]);
         }
 
         RateLimiter::clear($this->throttleKey());

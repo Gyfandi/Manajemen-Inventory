@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Owner;
+use App\Models\Secretary;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AksesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function akun(string $role): User
+    {
+        $user = User::factory()->create(['role' => $role]);
+        $user->sinkronProfil();
+
+        return $user;
+    }
+
+    public function test_register_publik_tidak_tersedia(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register')->assertNotFound();
+    }
+
+    public function test_owner_nonaktif_tidak_bisa_login_dan_sesinya_diputus(): void
+    {
+        $owner = $this->akun('owner');
+        Owner::where('user_id', $owner->id)->update(['status' => 'nonaktif']);
+
+        $this->post('/login', ['username' => $owner->username, 'password' => 'password'])
+            ->assertSessionHasErrors('username');
+        $this->assertGuest();
+
+        $this->actingAs($owner)->get('/owner/dashboard')->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_owner_tidak_bisa_mengubah_status_sendiri(): void
+    {
+        $user = $this->akun('owner');
+        $owner = Owner::where('user_id', $user->id)->first();
+
+        $this->actingAs($user)->put(route('owner.update', $owner), [
+            'nama' => 'Baru', 'username' => $user->username, 'email' => $user->email,
+            'no_telp' => '0812', 'status' => 'nonaktif',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('aktif', $owner->fresh()->status);
+    }
+
+    public function test_menu_users_membuat_dan_memindahkan_profil(): void
+    {
+        $admin = $this->akun('admin');
+        $data = ['name' => 'Sari', 'username' => 'sari', 'email' => 'sari@x.com', 'role' => 'sekretaris'];
+
+        $this->actingAs($admin)->post('/admin/users', $data + ['password' => 'password']);
+        $user = User::where('username', 'sari')->firstOrFail();
+        $this->assertTrue(Secretary::where('user_id', $user->id)->exists());
+
+        $this->put("/admin/users/{$user->id}", ['role' => 'owner'] + $data);
+        $this->assertFalse(Secretary::where('user_id', $user->id)->exists());
+        $this->assertTrue(Owner::where('user_id', $user->id)->exists());
+    }
+
+    public function test_admin_tidak_bisa_menghapus_akun_sendiri(): void
+    {
+        $admin = $this->akun('admin');
+
+        $this->actingAs($admin)->delete("/admin/users/{$admin->id}");
+
+        $this->assertModelExists($admin);
+    }
+}
