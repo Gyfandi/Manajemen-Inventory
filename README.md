@@ -1,15 +1,23 @@
-# Sistem Manajemen Inventory CV Wijaya Las
+# Inventory Gudang
 
-Aplikasi Laravel untuk mengelola material, kategori, supplier, transaksi material masuk/keluar, stok, dashboard berdasarkan role, dan laporan inventory.
+Aplikasi web berbasis Laravel untuk mengelola material, kategori, supplier, transaksi material masuk/keluar, stok, dashboard berdasarkan role, dan laporan inventory.
+
+## Teknologi
+
+- PHP 8.3 atau lebih baru
+- Laravel 13
+- Laravel Sanctum (autentikasi API berbasis token)
+- Tailwind CSS 3 + Alpine.js + Vite
+- Mysql
 
 ## Kebutuhan
 
-- PHP 8.3 atau lebih baru
+- PHP 8.3+
 - Composer
 - Node.js dan npm
-- SQLite (konfigurasi bawaan) atau database lain yang didukung Laravel
+- Ekstensi PHP standar untuk Laravel dan database yang digunakan
 
-## Menjalankan aplikasi
+## Menjalankan Aplikasi
 
 ```bash
 composer install
@@ -21,34 +29,72 @@ npm run build
 php artisan serve
 ```
 
-Pada PowerShell, salin konfigurasi dengan `Copy-Item .env.example .env`. Ubah konfigurasi `DB_*` di `.env` jika memakai database selain SQLite.
+Pada PowerShell, salin konfigurasi dengan:
 
-Seeder menyediakan akun demo berikut (password: `password`): `admin@inventory.com`, `sekretaris@inventory.com`, dan `owner@inventory.com`. Ganti password akun sebelum penggunaan bersama.
+```powershell
+Copy-Item .env.example .env
+```
+
+Ubah konfigurasi `DB_*` di `.env` apabila menggunakan database selain SQLite. Jangan pernah membagikan file `.env`, token API, atau kredensial produksi ke repositori.
+
+## Cara Login dan Akun Demo
+
+Autentikasi aplikasi (web maupun API `POST /api/login`) menggunakan **Username** dan **Password**, bukan email.
+
+Sumber verifikasi: `app/Http/Requests/Auth/LoginRequest.php`, `app/Http/Controllers/Api/AuthController.php`, dan `database/seeders/UserSeeder.php`.
+
+Setelah menjalankan `php artisan migrate --seed`, akun demo berikut tersedia (seluruh password default: `password`):
+
+| Role | Username | Password | Email (informasi profil) |
+|---|---|---|---|
+| Admin | `admin` | `password` | `admin@inventory.com` |
+| Sekretaris | `sekretaris` | `password` | `sekretaris@inventory.com` |
+| Owner | `owner` | `password` | `owner@inventory.com` |
+
+Catatan:
+
+- Segera ganti password akun demo sebelum aplikasi digunakan pada lingkungan bersama atau produksi.
+- Akun sekretaris dengan status `nonaktif` tidak dapat login sampai diaktifkan kembali oleh Admin.
 
 ## Fitur
 
-- Dashboard Admin, Sekretaris, dan Owner dengan jumlah stok, nilai transaksi bulan berjalan, transaksi terbaru, dan peringatan stok rendah (stok ≤ 5).
-- CRUD master data sesuai hak akses.
-- Transaksi material masuk/keluar yang memperbarui stok dan menghitung nilai transaksi di server.
-- Laporan transaksi dengan filter rentang tanggal dan jenis transaksi, serta ekspor CSV.
-- API autentikasi token Sanctum, master data, dan transaksi.
+- Dashboard Admin, Sekretaris, dan Owner dengan ringkasan stok, nilai transaksi bulan berjalan, transaksi terbaru, dan peringatan stok rendah (stok <= 5).
+- CRUD master data (material, kategori, supplier, user, sekretaris, owner) sesuai hak akses.
+- Transaksi material masuk dan keluar yang memperbarui stok secara otomatis serta menghitung nilai transaksi di server.
+- Validasi agar stok tidak bernilai negatif saat transaksi keluar atau perubahan data.
+- Laporan transaksi dengan filter rentang tanggal, filter jenis transaksi, ringkasan nilai, dan ekspor CSV.
+- REST API dengan autentikasi token Sanctum untuk master data dan transaksi.
+- Antarmuka responsif (desktop, tablet, dan mobile) dengan logo geometris **Inventory Gudang**, dialog konfirmasi hapus, status validasi, state kosong, dan indikator proses kirim formulir.
 
-## Hak akses web
+## Hak Akses Web
 
-| Role | Fitur utama |
+| Role | Fitur Utama |
 |---|---|
-| Admin | Manajemen pengguna, supplier, sekretaris, owner, material, kategori, transaksi, dashboard, laporan |
-| Sekretaris | Input dan pengelolaan transaksi, dashboard, laporan |
-| Owner | Dashboard ringkasan dan laporan |
+| Admin | Dashboard, manajemen material, kategori, supplier, user, sekretaris, owner, transaksi masuk/keluar, laporan, ekspor CSV, dan profil |
+| Sekretaris | Dashboard operasional, input dan pengelolaan transaksi material masuk/keluar, laporan, ekspor CSV, dan profil |
+| Owner | Dashboard ringkasan, laporan, ekspor CSV, manajemen profil owner miliknya, dan profil |
 
 ## API
 
-Login API tersedia di `POST /api/login`. Gunakan token dari respons sebagai `Authorization: Bearer <token>` untuk endpoint lain.
+Login API tersedia di `POST /api/login` dengan body JSON:
+
+```json
+{
+  "username": "admin",
+  "password": "password"
+}
+```
+
+Gunakan token dari respons sebagai header `Authorization: Bearer <token>` untuk mengakses endpoint lain:
 
 - [Dokumentasi API Master Data](docs/API-MASTER-DATA.md)
 - [Dokumentasi API Transaksi](docs/API-TRANSAKSI.md)
 
-API dibatasi berdasarkan role. Master data hanya untuk Admin, sedangkan transaksi hanya untuk Admin dan Sekretaris. Respons validasi menggunakan HTTP 422.
+Pembatasan akses API:
+
+- Master data (`/api/materials`, `/api/categories`, `/api/suppliers`): hanya role `admin`.
+- Transaksi (`/api/material-masuk`, `/api/material-keluar`): hanya role `admin` dan `sekretaris`.
+- Respons validasi menggunakan HTTP 422.
 
 ## Pengujian
 
@@ -56,4 +102,4 @@ API dibatasi berdasarkan role. Master data hanya untuk Admin, sedangkan transaks
 php artisan test
 ```
 
-Tes mencakup autentikasi, pembatasan role, CRUD master data/transaksi, perhitungan stok, validasi transaksi, dashboard, filter laporan, dan ekspor CSV.
+Tes mencakup alur CRUD master data dan transaksi, perhitungan stok, validasi transaksi, pembatasan role, dashboard, filter laporan, ekspor CSV, dan API Sanctum.

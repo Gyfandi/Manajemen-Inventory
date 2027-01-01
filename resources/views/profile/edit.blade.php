@@ -1,29 +1,34 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+<x-app-layout title="Profil Saya">
+    @php
+        $role = Auth::user()?->role;
+        $dashboardRoute = match ($role) {
+            'admin' => 'admin.dashboard',
+            'sekretaris' => 'sekretaris.dashboard',
+            'owner' => 'owner.dashboard',
+            default => null,
+        };
+        $crumbs = $dashboardRoute
+            ? [['label' => 'Dashboard', 'url' => route($dashboardRoute)], ['label' => 'Profil Saya']]
+            : [['label' => 'Profil Saya']];
+    @endphp
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+    <x-page-header
+        title="Profil & Keamanan Akun"
+        description="Perbarui nama tampilan, alamat email, dan password akun Anda."
+        :breadcrumbs="$crumbs"
+    />
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
+    <div class="space-y-6 max-w-3xl">
+        <section class="ui-card p-5 sm:p-6">
+            @include('profile.partials.update-profile-information-form')
+        </section>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-        </div>
+        <section class="ui-card p-5 sm:p-6">
+            @include('profile.partials.update-password-form')
+        </section>
+
+        <section class="ui-card p-5 sm:p-6 border-red-200">
+            @include('profile.partials.delete-user-form')
+        </section>
     </div>
 </x-app-layout>

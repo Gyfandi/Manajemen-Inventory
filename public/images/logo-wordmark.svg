@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 40" width="210" height="40" fill="none" role="img" aria-label="Inventory Gudang">
+  <rect width="40" height="40" rx="8" fill="#1E3A5F"/>
+  <rect x="7.5" y="8.5" width="3.5" height="23" rx="1" fill="#FFFFFF"/>
+  <rect x="29" y="8.5" width="3.5" height="23" rx="1" fill="#FFFFFF"/>
+  <rect x="7.5" y="8.5" width="25" height="2.75" rx="1" fill="#FFFFFF"/>
+  <rect x="7.5" y="28.75" width="25" height="2.75" rx="1" fill="#FFFFFF"/>
+  <rect x="11" y="19.25" width="18" height="2" fill="#94A3B8" fill-opacity="0.55"/>
+  <rect x="12.5" y="22.25" width="6.75" height="5.5" rx="0.8" fill="#FFFFFF"/>
+  <rect x="20.75" y="22.25" width="6.75" height="5.5" rx="0.8" fill="#FFFFFF"/>
+  <rect x="12.5" y="12.75" width="15" height="5.5" rx="0.8" fill="#5BA4C2"/>
+  <text x="52" y="20" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#172B4D" letter-spacing="-0.02em">Inventory</text>
+  <text x="52" y="34" font-family="Figtree, ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#2E6F8E" letter-spacing="0.06em">GUDANG</text>
+</svg>

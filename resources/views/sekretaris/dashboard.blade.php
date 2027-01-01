@@ -1,5 +1,151 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Sekretaris</title>@vite(['resources/css/app.css','resources/js/app.js'])</head>
-<body class="min-h-screen bg-slate-50 text-slate-800"><header class="bg-white border-b"><div class="mx-auto max-w-7xl px-4 py-4 flex flex-wrap justify-between gap-3"><h1 class="font-bold">Inventory CV Wijaya Las</h1><div class="flex items-center gap-4 text-sm">{{ Auth::user()->name }} · Sekretaris<form method="POST" action="{{ route('logout') }}">@csrf<button class="text-rose-600">Logout</button></form></div></div></header>
-<main class="mx-auto max-w-7xl px-4 py-6"><h2 class="mb-5 text-2xl font-bold">Dashboard Sekretaris</h2><nav class="mb-6 flex flex-wrap gap-3"><a class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white" href="{{ route('web.material-masuk.index') }}">Material Masuk</a><a class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white" href="{{ route('web.material-keluar.index') }}">Material Keluar</a><a class="rounded-lg bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm" href="{{ route('laporan.index') }}">Laporan & Ekspor</a></nav>
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Jenis Material</p><p class="mt-2 text-2xl font-bold">{{ $totalMaterial }}</p></section><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Total Stok</p><p class="mt-2 text-2xl font-bold">{{ $totalStok }}</p></section><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Nilai Barang Masuk Bulan Ini</p><p class="mt-2 text-xl font-bold">Rp {{ number_format($masukBulanIni,0,',','.') }}</p></section><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Nilai Barang Keluar Bulan Ini</p><p class="mt-2 text-xl font-bold">Rp {{ number_format($keluarBulanIni,0,',','.') }}</p></section></div>
-<div class="mt-6 grid gap-6 xl:grid-cols-2"><section class="rounded-xl bg-white p-5 shadow-sm"><h3 class="mb-4 font-semibold">Stok menipis (≤ 5)</h3>@forelse($stokMenipis as $material)<div class="flex justify-between border-t py-3 text-sm"><span>{{ $material->nama_material }}</span><strong class="text-amber-700">{{ $material->stok }} {{ $material->satuan }}</strong></div>@empty<p class="text-sm text-slate-500">Tidak ada material dengan stok menipis.</p>@endforelse</section><section class="rounded-xl bg-white p-5 shadow-sm"><div class="mb-4 flex justify-between"><h3 class="font-semibold">Transaksi terbaru</h3><a class="text-sm text-blue-700" href="{{ route('laporan.index') }}">Lihat laporan →</a></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="text-slate-500"><th class="py-2">Tanggal</th><th>Jenis</th><th>Material</th><th>Jumlah</th></tr></thead><tbody>@forelse($transaksiTerbaru as $row)<tr class="border-t"><td class="py-2">{{ $row['tanggal'] }}</td><td>{{ $row['jenis'] }}</td><td>{{ $row['material'] }}</td><td>{{ $row['jumlah'] }}</td></tr>@empty<tr><td colspan="4" class="py-4 text-slate-500">Belum ada transaksi.</td></tr>@endforelse</tbody></table></div></section></div></main></body></html>
+@extends('layouts.shell')
+@section('title', 'Dashboard Sekretaris')
+
+@section('content')
+<x-page-header
+    title="Dashboard Sekretaris"
+    description="Catat transaksi harian material masuk/keluar dan pantau ketersediaan stok gudang."
+    :breadcrumbs="[['label' => 'Dashboard']]"
+/>
+
+<!-- Quick Operational Actions (Workflow-first for Sekretaris) -->
+<section class="ui-card p-4 sm:p-5 mb-6" aria-label="Aksi cepat transaksi">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h2 class="text-sm font-semibold text-ink">Aksi Cepat Transaksi</h2>
+            <p class="text-xs text-ink-muted mt-0.5">Pilih jenis pergerakan barang untuk mencatat transaksi baru.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('web.material-masuk.create') }}" class="ui-btn ui-btn-primary">
+                <x-icon name="masuk" class="h-4 w-4" />
+                <span>Material Masuk</span>
+            </a>
+            <a href="{{ route('web.material-keluar.create') }}" class="ui-btn ui-btn-outline">
+                <x-icon name="keluar" class="h-4 w-4" />
+                <span>Material Keluar</span>
+            </a>
+            <a href="{{ route('laporan.index') }}" class="ui-btn ui-btn-secondary">
+                <x-icon name="download" class="h-4 w-4" />
+                <span>Laporan &amp; Ekspor</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Key Metrics -->
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <x-stat-card
+        label="Jenis Material"
+        :value="number_format($totalMaterial, 0, ',', '.')"
+        meta="Item terdaftar di gudang"
+        icon="material"
+    />
+    <x-stat-card
+        label="Total Stok Unit"
+        :value="number_format($totalStok, 0, ',', '.')"
+        meta="Akumulasi seluruh material"
+        icon="box"
+        tone="accent"
+    />
+    <x-stat-card
+        label="Nilai Masuk Bulan Ini"
+        :value="'Rp ' . number_format($masukBulanIni, 0, ',', '.')"
+        :meta="now()->translatedFormat('F Y')"
+        icon="masuk"
+        tone="success"
+        size="sm"
+    />
+    <x-stat-card
+        label="Nilai Keluar Bulan Ini"
+        :value="'Rp ' . number_format($keluarBulanIni, 0, ',', '.')"
+        :meta="now()->translatedFormat('F Y')"
+        icon="keluar"
+        tone="brand"
+        size="sm"
+    />
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-12">
+    <section class="ui-card xl:col-span-7 overflow-hidden">
+        <div class="ui-card-header">
+            <h2 class="text-base font-semibold text-ink">Transaksi Terbaru</h2>
+            <a href="{{ route('laporan.index') }}" class="text-xs font-semibold text-accent hover:text-accent-hover hover:underline">
+                Lihat laporan
+            </a>
+        </div>
+
+        @if($transaksiTerbaru->isEmpty())
+            <x-empty-state
+                icon="report"
+                title="Belum ada transaksi tercatat"
+                description="Mulai catat material masuk atau keluar melalui tombol di atas."
+                :actionHref="route('web.material-masuk.create')"
+                actionLabel="Catat Material Masuk"
+            />
+        @else
+            <div class="ui-table-wrap">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Material</th>
+                            <th class="text-right">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($transaksiTerbaru as $row)
+                            <tr>
+                                <td class="whitespace-nowrap num text-ink-muted">{{ \Illuminate\Support\Carbon::parse($row['tanggal'])->format('d M Y') }}</td>
+                                <td>
+                                    @if($row['jenis'] === 'Masuk')
+                                        <x-badge tone="success">Masuk</x-badge>
+                                    @else
+                                        <x-badge tone="brand">Keluar</x-badge>
+                                    @endif
+                                </td>
+                                <td class="font-medium text-ink">{{ $row['material'] }}</td>
+                                <td class="text-right num font-semibold text-ink">{{ number_format($row['jumlah'], 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
+    <section class="ui-card xl:col-span-5 overflow-hidden">
+        <div class="ui-card-header">
+            <div class="flex items-center gap-2">
+                <h2 class="text-base font-semibold text-ink">Stok Menipis</h2>
+                <x-badge :tone="$stokMenipis->isNotEmpty() ? 'warning' : 'success'">&le; 5 unit</x-badge>
+            </div>
+            <a href="{{ route('web.material-masuk.index') }}" class="text-xs font-semibold text-accent hover:text-accent-hover hover:underline">
+                Restock masuk
+            </a>
+        </div>
+
+        @if($stokMenipis->isEmpty())
+            <x-empty-state
+                icon="check-circle"
+                title="Tidak ada stok menipis"
+                description="Seluruh material memiliki jumlah stok di atas batas minimum."
+            />
+        @else
+            <ul class="divide-y divide-line">
+                @foreach($stokMenipis as $material)
+                    <li class="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50/80 transition-colors">
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-medium text-ink">{{ $material->nama_material }}</p>
+                            <p class="mt-0.5 text-xs text-ink-muted num">{{ $material->kode_material }}</p>
+                        </div>
+                        <x-badge :tone="$material->stok == 0 ? 'danger' : 'warning'" class="num shrink-0">
+                            {{ number_format($material->stok, 0, ',', '.') }} {{ $material->satuan }}
+                        </x-badge>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+</div>
+@endsection

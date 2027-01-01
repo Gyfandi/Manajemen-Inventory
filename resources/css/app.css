@@ -1,3 +1,224 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        font-family: 'Figtree', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        color: #172B4D;
+        background-color: #F5F7FA;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        @apply min-h-screen bg-canvas text-ink antialiased;
+    }
+
+    /* R-39: Consistent pointer and disabled affordances */
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [role="tab"]:not([aria-disabled="true"]),
+    [role="switch"]:not([aria-disabled="true"]) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled,
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+
+    /* R-32: Clear keyboard focus indicator */
+    :focus-visible {
+        outline: 2px solid #2E6F8E;
+        outline-offset: 2px;
+    }
+
+    /* R-39: Respect reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* Surfaces */
+    .ui-card {
+        @apply rounded-lg border border-line bg-surface shadow-card;
+    }
+
+    .ui-card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5;
+    }
+
+    .ui-card-body {
+        @apply p-5;
+    }
+
+    /* Form Controls */
+    .ui-label {
+        @apply block text-sm font-medium text-ink mb-1.5;
+    }
+
+    .ui-input,
+    .ui-select,
+    .ui-textarea {
+        @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition-colors duration-150;
+        @apply hover:border-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+        @apply disabled:bg-subtle disabled:text-ink-muted disabled:border-line;
+    }
+
+    .ui-input,
+    .ui-select {
+        min-height: 2.5rem;
+    }
+
+    .ui-input-error {
+        @apply border-red-600 focus:border-red-600 focus:ring-red-600/20;
+    }
+
+    /* Buttons (R-03: comfortable hit height >= 40px desktop, 44px mobile utility) */
+    .ui-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium leading-5 transition-colors duration-150;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 disabled:cursor-not-allowed;
+        min-height: 2.5rem;
+    }
+
+    .ui-btn-sm {
+        @apply inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium leading-4 transition-colors duration-150;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 disabled:cursor-not-allowed;
+        min-height: 2.125rem;
+    }
+
+    .ui-btn-icon {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors duration-150;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 disabled:cursor-not-allowed;
+    }
+
+    .ui-btn-primary {
+        @apply border-transparent bg-brand text-white hover:bg-brand-hover active:bg-brand-active;
+    }
+
+    .ui-btn-secondary {
+        @apply border-line-strong bg-surface text-ink hover:bg-subtle active:bg-slate-200;
+    }
+
+    .ui-btn-outline {
+        @apply border-brand bg-transparent text-brand hover:bg-brand-soft active:bg-brand-border/50;
+    }
+
+    .ui-btn-danger {
+        @apply border-transparent bg-red-700 text-white hover:bg-red-800 active:bg-red-900;
+    }
+
+    .ui-btn-danger-outline {
+        @apply border-red-200 bg-surface text-red-700 hover:bg-red-50 hover:border-red-300 active:bg-red-100;
+    }
+
+    .ui-btn-success {
+        @apply border-transparent bg-green-700 text-white hover:bg-green-800 active:bg-green-900;
+    }
+
+    .ui-btn-warning-outline {
+        @apply border-amber-300 bg-surface text-amber-800 hover:bg-amber-50 active:bg-amber-100;
+    }
+
+    /* Badges: functional status tags, rectangular radius for enterprise look */
+    .ui-badge {
+        @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium leading-4 whitespace-nowrap border;
+    }
+
+    .ui-badge-neutral {
+        @apply border-line bg-subtle text-ink-muted;
+    }
+
+    .ui-badge-brand {
+        @apply border-brand-border bg-brand-soft text-brand;
+    }
+
+    .ui-badge-accent {
+        @apply border-sky-200 bg-accent-soft text-accent;
+    }
+
+    .ui-badge-success {
+        @apply border-green-200 bg-green-50 text-green-800;
+    }
+
+    .ui-badge-warning {
+        @apply border-amber-200 bg-amber-50 text-amber-800;
+    }
+
+    .ui-badge-danger {
+        @apply border-red-200 bg-red-50 text-red-800;
+    }
+
+    /* Tables */
+    .ui-table-wrap {
+        @apply w-full overflow-x-auto;
+    }
+
+    .ui-table {
+        @apply w-full border-collapse text-left text-sm;
+    }
+
+    .ui-table thead {
+        @apply border-b border-line bg-subtle;
+    }
+
+    .ui-table th {
+        @apply whitespace-nowrap px-4 py-3 text-xs font-semibold text-ink-muted;
+    }
+
+    .ui-table tbody tr {
+        @apply border-b border-line last:border-b-0 transition-colors duration-100 hover:bg-slate-50/80;
+    }
+
+    .ui-table td {
+        @apply px-4 py-3 text-ink align-middle;
+    }
+
+    /* Alerts */
+    .ui-alert {
+        @apply flex items-start gap-3 rounded-lg border px-4 py-3 text-sm;
+    }
+
+    .ui-alert-success {
+        @apply border-green-200 bg-green-50 text-green-900;
+    }
+
+    .ui-alert-danger {
+        @apply border-red-200 bg-red-50 text-red-900;
+    }
+
+    .ui-alert-warning {
+        @apply border-amber-200 bg-amber-50 text-amber-900;
+    }
+
+    .ui-alert-info {
+        @apply border-sky-200 bg-accent-soft text-ink;
+    }
+
+    /* Tabular numbers helper for stock, prices, dates */
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+}

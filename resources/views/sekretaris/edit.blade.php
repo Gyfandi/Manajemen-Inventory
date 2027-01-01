@@ -1,167 +1,104 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Sekretaris - CV Wijaya</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.shell')
+@section('title', 'Edit Sekretaris')
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="#">Sistem Inventory CV Wijaya</a>
-    <div class="ms-auto d-flex align-items-center gap-3">
-        <span class="text-white-50 small">{{ Auth::user()->name }} (Admin)</span>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-        </form>
+@section('content')
+<x-page-header
+    title="Edit Data Sekretaris"
+    :description="'Perbarui informasi profil dan status akun untuk ' . $secretary->nama . '.'"
+    :breadcrumbs="[
+        ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+        ['label' => 'Sekretaris', 'url' => route('admin.secretaries.index')],
+        ['label' => $secretary->nama, 'url' => route('admin.secretaries.show', $secretary->id)],
+        ['label' => 'Edit'],
+    ]"
+>
+    <x-slot name="actions">
+        <a href="{{ route('admin.secretaries.index') }}" class="ui-btn ui-btn-secondary">
+            <x-icon name="arrow-left" class="h-4 w-4" />
+            <span>Kembali</span>
+        </a>
+    </x-slot>
+</x-page-header>
+
+@if($errors->any())
+    <x-alert type="danger" class="mb-5">
+        <p class="font-semibold">Terdapat data yang belum valid:</p>
+        <ul class="mt-1 list-disc list-inside text-xs space-y-0.5">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </x-alert>
+@endif
+
+<section class="ui-card max-w-3xl overflow-hidden">
+    <div class="ui-card-header">
+        <h2 class="text-sm font-semibold text-ink">Ubah Data Sekretaris: {{ $secretary->nama }}</h2>
     </div>
-</nav>
 
-<div class="d-flex">
-    <!-- Sidebar -->
-    <aside class="bg-white shadow-sm" style="min-width:220px; min-height:calc(100vh - 56px);">
-        <div class="p-3">
-            <ul class="nav flex-column gap-1">
-                <li class="nav-item">
-                    <a href="{{ route('admin.dashboard') }}" class="nav-link text-secondary">
-                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('admin.users.index') }}" class="nav-link text-secondary">
-                        <i class="bi bi-people me-2"></i>Manajemen User
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('admin.suppliers.index') }}" class="nav-link text-secondary">
-                        <i class="bi bi-truck me-2"></i>Manajemen Supplier
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('admin.secretaries.index') }}" class="nav-link active fw-semibold text-primary bg-primary bg-opacity-10 rounded">
-                        <i class="bi bi-person-badge me-2"></i>Manajemen Sekretaris
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('owner.index') }}" class="nav-link text-secondary">
-                        <i class="bi bi-person-workspace me-2"></i>Manajemen Owner
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </aside>
+    <form action="{{ route('admin.secretaries.update', $secretary->id) }}" method="POST" class="p-5 sm:p-6" data-loading>
+        @csrf
+        @method('PUT')
 
-    <!-- Main Content -->
-    <main class="flex-grow-1 p-4">
-        <div class="mb-4">
-            <a href="{{ route('admin.secretaries.index') }}" class="btn btn-outline-secondary btn-sm mb-3">
-                <i class="bi bi-arrow-left me-1"></i>Kembali ke Daftar
-            </a>
-            <h4 class="fw-bold"><i class="bi bi-pencil me-2 text-warning"></i>Edit Data Sekretaris</h4>
-        </div>
-
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
-                <span class="fw-semibold text-muted"><i class="bi bi-pencil-square me-1"></i>Ubah Data Sekretaris</span>
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label for="nama" class="ui-label">Nama Lengkap <span class="text-red-700">*</span></label>
+                <input id="nama" type="text" name="nama" value="{{ old('nama', $secretary->nama) }}" @class(['ui-input', 'ui-input-error' => $errors->has('nama')]) required>
+                @error('nama')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
             </div>
-            <div class="card-body">
-                <form action="{{ route('admin.secretaries.update', $secretary->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
 
-                    <div class="row g-3">
-                        <!-- Nama Lengkap -->
-                        <div class="col-md-6">
-                            <label for="nama" class="form-label fw-semibold text-muted small">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input type="text" name="nama" id="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama', $secretary->nama) }}" required>
-                            @error('nama')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+            <div>
+                <label for="username" class="ui-label">Username Login <span class="text-red-700">*</span></label>
+                <input id="username" type="text" name="username" value="{{ old('username', $secretary->username) }}" @class(['ui-input', 'ui-input-error' => $errors->has('username')]) required>
+                @error('username')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
+            </div>
 
-                        <!-- Username -->
-                        <div class="col-md-6">
-                            <label for="username" class="form-label fw-semibold text-muted small">Username Login <span class="text-danger">*</span></label>
-                            <input type="text" name="username" id="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username', $secretary->username) }}" required>
-                            @error('username')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+            <div>
+                <label for="email" class="ui-label">Alamat Email <span class="text-red-700">*</span></label>
+                <input id="email" type="email" name="email" value="{{ old('email', $secretary->email) }}" @class(['ui-input', 'ui-input-error' => $errors->has('email')]) required>
+                @error('email')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
+            </div>
 
-                        <!-- Email -->
-                        <div class="col-md-6">
-                            <label for="email" class="form-label fw-semibold text-muted small">Alamat Email <span class="text-danger">*</span></label>
-                            <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $secretary->email) }}" required>
-                            @error('email')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+            <div>
+                <label for="no_telp" class="ui-label">Nomor Telepon</label>
+                <input id="no_telp" type="text" name="no_telp" value="{{ old('no_telp', $secretary->no_telp) }}" @class(['ui-input num', 'ui-input-error' => $errors->has('no_telp')])>
+                @error('no_telp')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
+            </div>
 
-                        <!-- No Telp -->
-                        <div class="col-md-6">
-                            <label for="no_telp" class="form-label fw-semibold text-muted small">Nomor Telepon</label>
-                            <input type="text" name="no_telp" id="no_telp" class="form-control @error('no_telp') is-invalid @enderror" value="{{ old('no_telp', $secretary->no_telp) }}">
-                            @error('no_telp')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+            <div>
+                <label for="password" class="ui-label">Password Baru</label>
+                <input id="password" type="password" name="password" placeholder="Kosongkan jika tidak diubah (min. 8 karakter)" @class(['ui-input', 'ui-input-error' => $errors->has('password')])>
+                @error('password')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
+            </div>
 
-                        <!-- Password -->
-                        <div class="col-md-6">
-                            <label for="password" class="form-label fw-semibold text-muted small">Password Baru</label>
-                            <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Kosongkan jika tidak diubah, min. 8 karakter">
-                            @error('password')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+            <div>
+                <label for="password_confirmation" class="ui-label">Konfirmasi Password Baru</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" placeholder="Ulangi password baru" class="ui-input">
+            </div>
 
-                        <!-- Confirm Password -->
-                        <div class="col-md-6">
-                            <label for="password_confirmation" class="form-label fw-semibold text-muted small">Konfirmasi Password Baru</label>
-                            <input type="password" name="password_confirmation" id="password_confirmation" class="form-control">
-                        </div>
+            <div>
+                <label for="status" class="ui-label">Status Akun <span class="text-red-700">*</span></label>
+                <select id="status" name="status" @class(['ui-select', 'ui-input-error' => $errors->has('status')]) required>
+                    <option value="aktif" @selected(old('status', $secretary->status) === 'aktif')>Aktif</option>
+                    <option value="nonaktif" @selected(old('status', $secretary->status) === 'nonaktif')>Nonaktif</option>
+                </select>
+                @error('status')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
+            </div>
 
-                        <!-- Status -->
-                        <div class="col-md-6">
-                            <label for="status" class="form-label fw-semibold text-muted small">Status Akun <span class="text-danger">*</span></label>
-                            <select name="status" id="status" class="form-select @error('status') is-invalid @enderror" required>
-                                <option value="aktif" {{ old('status', $secretary->status) === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                <option value="nonaktif" {{ old('status', $secretary->status) === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
-                            </select>
-                            @error('status')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Alamat -->
-                        <div class="col-12">
-                            <label for="alamat" class="form-label fw-semibold text-muted small">Alamat Rumah</label>
-                            <textarea name="alamat" id="alamat" rows="3" class="form-control @error('alamat') is-invalid @enderror">{{ old('alamat', $secretary->alamat) }}</textarea>
-                            @error('alamat')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Submit Button -->
-                        <div class="col-12 mt-4 text-end">
-                            <a href="{{ route('admin.secretaries.index') }}" class="btn btn-outline-secondary me-2">
-                                <i class="bi bi-x-circle me-1"></i>Batal
-                            </a>
-                            <button type="submit" class="btn btn-warning text-white">
-                                <i class="bi bi-save me-1"></i>Simpan Perubahan
-                            </button>
-                        </div>
-                    </div>
-                </form>
+            <div class="sm:col-span-2">
+                <label for="alamat" class="ui-label">Alamat Rumah</label>
+                <textarea id="alamat" name="alamat" rows="3" @class(['ui-textarea', 'ui-input-error' => $errors->has('alamat')])>{{ old('alamat', $secretary->alamat) }}</textarea>
+                @error('alamat')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
             </div>
         </div>
-    </main>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+        <div class="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
+            <a href="{{ route('admin.secretaries.index') }}" class="ui-btn ui-btn-secondary w-full sm:w-auto">Batal</a>
+            <button type="submit" data-loading-text="Menyimpan..." class="ui-btn ui-btn-primary w-full sm:w-auto">
+                <x-icon name="spinner" class="hidden h-4 w-4 animate-spin" data-spinner />
+                <span data-label>Simpan Perubahan</span>
+            </button>
+        </div>
+    </form>
+</section>
+@endsection

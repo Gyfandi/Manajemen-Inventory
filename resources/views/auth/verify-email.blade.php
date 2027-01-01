@@ -1,30 +1,29 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <div class="mb-5">
+        <h1 class="text-xl font-bold tracking-tight text-ink">Verifikasi Email</h1>
+        <p class="mt-1.5 text-sm leading-5 text-ink-muted">
+            Sebelum melanjutkan, silakan verifikasi alamat email Anda melalui tautan yang telah kami kirimkan. Jika belum menerima email, Anda dapat meminta kirim ulang.
+        </p>
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
+        <x-alert type="success" class="mb-4" :dismissible="false">
+            Tautan verifikasi baru telah dikirim ke alamat email Anda.
+        </x-alert>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <form method="POST" action="{{ route('verification.send') }}" data-loading>
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <button type="submit" class="ui-btn ui-btn-primary w-full sm:w-auto">
+                Kirim Ulang Email Verifikasi
+            </button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
+            <button type="submit" class="ui-btn ui-btn-secondary w-full sm:w-auto">
+                Keluar
             </button>
         </form>
     </div>
