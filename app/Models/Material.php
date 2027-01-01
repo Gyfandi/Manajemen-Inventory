@@ -12,6 +12,7 @@ class Material extends Model
         'nama_material',
         'kategori_id',
         'supplier_id',
+        'stok',
         'satuan',
         'deskripsi',
     ];

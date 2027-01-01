@@ -41,6 +41,29 @@ class MaterialController extends CrudController
         ];
     }
 
+    protected function opsiSatuan(): array
+    {
+        return [
+            'Pcs' => 'Pcs',
+            'Unit' => 'Unit',
+            'Batang' => 'Batang',
+            'Lembar' => 'Lembar',
+            'Meter' => 'Meter',
+            'Kg' => 'Kg',
+            'Gram' => 'Gram',
+            'Ton' => 'Ton',
+            'Sak' => 'Sak',
+            'Dus' => 'Dus',
+            'Box' => 'Box',
+            'Roll' => 'Roll',
+            'Liter' => 'Liter',
+            'Set' => 'Set',
+            'Paket' => 'Paket',
+            'Pasang' => 'Pasang',
+            'Kaleng' => 'Kaleng',
+        ];
+    }
+
     protected function fields(): array
     {
         return [
@@ -48,7 +71,8 @@ class MaterialController extends CrudController
             'nama_material' => ['Nama Material', 'text', true],
             'kategori_id' => ['Kategori', 'select', true, $this->opsiKategori()],
             'supplier_id' => ['Supplier', 'select', false, $this->opsiSupplier()],
-            'satuan' => ['Satuan', 'text', true],
+            'stok' => ['Jumlah Stok', 'number', false],
+            'satuan' => ['Satuan', 'select', true, $this->opsiSatuan()],
             'deskripsi' => ['Deskripsi', 'textarea', false],
         ];
     }

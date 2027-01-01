@@ -1,150 +1,91 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Sekretaris - CV Wijaya</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.shell')
+@section('title', 'Detail Sekretaris')
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="#">Sistem Inventory CV Wijaya</a>
-    <div class="ms-auto d-flex align-items-center gap-3">
-        <span class="text-white-50 small">{{ Auth::user()->name }} (Admin)</span>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-        </form>
-    </div>
-</nav>
+@section('content')
+<x-page-header
+    :title="$secretary->nama"
+    description="Detail profil akun sekretaris dan riwayat audit perubahan data."
+    :breadcrumbs="[
+        ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+        ['label' => 'Sekretaris', 'url' => route('admin.secretaries.index')],
+        ['label' => 'Detail'],
+    ]"
+>
+    <x-slot name="actions">
+        <a href="{{ route('admin.secretaries.index') }}" class="ui-btn ui-btn-secondary">
+            <x-icon name="arrow-left" class="h-4 w-4" />
+            <span>Kembali</span>
+        </a>
+        <a href="{{ route('admin.secretaries.edit', $secretary->id) }}" class="ui-btn ui-btn-warning-outline">
+            <x-icon name="edit" class="h-4 w-4" />
+            <span>Edit Data</span>
+        </a>
+    </x-slot>
+</x-page-header>
 
-<div class="d-flex">
-    <!-- Sidebar -->
-    <aside class="bg-white shadow-sm" style="min-width:220px; min-height:calc(100vh - 56px);">
-        <div class="p-3">
-            <ul class="nav flex-column gap-1">
-                <li class="nav-item">
-                    <a href="{{ route('admin.dashboard') }}" class="nav-link text-secondary">
-                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('admin.users.index') }}" class="nav-link text-secondary">
-                        <i class="bi bi-people me-2"></i>Manajemen User
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('admin.suppliers.index') }}" class="nav-link text-secondary">
-                        <i class="bi bi-truck me-2"></i>Manajemen Supplier
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('admin.secretaries.index') }}" class="nav-link active fw-semibold text-primary bg-primary bg-opacity-10 rounded">
-                        <i class="bi bi-person-badge me-2"></i>Manajemen Sekretaris
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('owner.index') }}" class="nav-link text-secondary">
-                        <i class="bi bi-person-workspace me-2"></i>Manajemen Owner
-                    </a>
-                </li>
-            </ul>
+<div class="grid gap-6 lg:grid-cols-12">
+    <section class="ui-card lg:col-span-8 overflow-hidden">
+        <div class="ui-card-header">
+            <h2 class="text-sm font-semibold text-ink">Informasi Profil</h2>
+            @if($secretary->status === 'aktif')
+                <x-badge tone="success">Aktif</x-badge>
+            @else
+                <x-badge tone="danger">Nonaktif</x-badge>
+            @endif
         </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-grow-1 p-4">
-        <div class="mb-4">
-            <a href="{{ route('admin.secretaries.index') }}" class="btn btn-outline-secondary btn-sm mb-3">
-                <i class="bi bi-arrow-left me-1"></i>Kembali ke Daftar
-            </a>
-            <h4 class="fw-bold"><i class="bi bi-eye me-2 text-info"></i>Detail Data Sekretaris</h4>
-        </div>
-
-        <div class="row g-4">
-            <!-- Profil Sekretaris -->
-            <div class="col-md-8">
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-white py-3">
-                        <span class="fw-semibold text-muted"><i class="bi bi-person-lines-fill me-1"></i>Informasi Profil</span>
-                    </div>
-                    <div class="card-body p-0">
-                        <table class="table table-striped table-hover mb-0 align-middle">
-                            <tbody>
-                                <tr>
-                                    <th style="width: 250px" class="ps-3 text-muted">ID Sekretaris</th>
-                                    <td>{{ $secretary->id }}</td>
-                                </tr>
-                                <tr>
-                                    <th class="ps-3 text-muted">Nama Lengkap</th>
-                                    <td class="fw-semibold text-primary">{{ $secretary->nama }}</td>
-                                </tr>
-                                <tr>
-                                    <th class="ps-3 text-muted">Username</th>
-                                    <td><code>{{ $secretary->username }}</code></td>
-                                </tr>
-                                <tr>
-                                    <th class="ps-3 text-muted">Email</th>
-                                    <td>{{ $secretary->email }}</td>
-                                </tr>
-                                <tr>
-                                    <th class="ps-3 text-muted">No. Telepon</th>
-                                    <td>{{ $secretary->no_telp ?? '-' }}</td>
-                                </tr>
-                                <tr>
-                                    <th class="ps-3 text-muted">Alamat Rumah</th>
-                                    <td>{{ $secretary->alamat ?? '-' }}</td>
-                                </tr>
-                                <tr>
-                                    <th class="ps-3 text-muted">Status Akun</th>
-                                    <td>
-                                        @if($secretary->status === 'aktif')
-                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">Aktif</span>
-                                        @else
-                                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">Nonaktif</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+        <dl class="divide-y divide-line text-sm">
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+                <dt class="font-medium text-ink-muted">ID Sekretaris</dt>
+                <dd class="num text-ink sm:col-span-2">#{{ $secretary->id }}</dd>
             </div>
-
-            <!-- Audit Trail -->
-            <div class="col-md-4">
-                <div class="card shadow-sm border-start border-info border-3">
-                    <div class="card-header bg-white py-3">
-                        <span class="fw-semibold text-muted"><i class="bi bi-clock-history me-1"></i>Audit Trail</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-semibold d-block mb-1">Dibuat Oleh</label>
-                            <span class="text-dark">{{ $secretary->creator->name ?? 'System' }}</span>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-semibold d-block mb-1">Tanggal Dibuat</label>
-                            <span class="text-dark">{{ $secretary->created_at->format('d M Y H:i:s') }}</span>
-                        </div>
-                        <hr class="text-muted">
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-semibold d-block mb-1">Diubah Terakhir Oleh</label>
-                            <span class="text-dark">{{ $secretary->updater->name ?? 'System' }}</span>
-                        </div>
-                        <div class="mb-0">
-                            <label class="form-label text-muted small fw-semibold d-block mb-1">Tanggal Diubah</label>
-                            <span class="text-dark">{{ $secretary->updated_at->format('d M Y H:i:s') }}</span>
-                        </div>
-                    </div>
-                </div>
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+                <dt class="font-medium text-ink-muted">Nama Lengkap</dt>
+                <dd class="font-semibold text-ink sm:col-span-2">{{ $secretary->nama }}</dd>
             </div>
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+                <dt class="font-medium text-ink-muted">Username</dt>
+                <dd class="num text-xs font-semibold text-brand sm:col-span-2">{{ $secretary->username }}</dd>
+            </div>
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+                <dt class="font-medium text-ink-muted">Email</dt>
+                <dd class="text-ink sm:col-span-2">{{ $secretary->email }}</dd>
+            </div>
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+                <dt class="font-medium text-ink-muted">No. Telepon</dt>
+                <dd class="num text-ink sm:col-span-2">{{ $secretary->no_telp ?? '-' }}</dd>
+            </div>
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-3 sm:gap-4">
+                <dt class="font-medium text-ink-muted">Alamat Rumah</dt>
+                <dd class="text-ink sm:col-span-2">{{ $secretary->alamat ?? '-' }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="ui-card lg:col-span-4 overflow-hidden self-start">
+        <div class="ui-card-header">
+            <h2 class="text-sm font-semibold text-ink inline-flex items-center gap-2">
+                <x-icon name="clock" class="h-4 w-4 text-accent" />
+                <span>Audit Trail</span>
+            </h2>
         </div>
-    </main>
+        <dl class="divide-y divide-line text-sm">
+            <div class="px-5 py-3.5">
+                <dt class="text-xs font-medium text-ink-muted">Dibuat Oleh</dt>
+                <dd class="mt-0.5 font-medium text-ink">{{ $secretary->creator->name ?? 'System' }}</dd>
+            </div>
+            <div class="px-5 py-3.5">
+                <dt class="text-xs font-medium text-ink-muted">Tanggal Dibuat</dt>
+                <dd class="mt-0.5 num text-ink-muted">{{ $secretary->created_at->format('d M Y, H:i:s') }}</dd>
+            </div>
+            <div class="px-5 py-3.5">
+                <dt class="text-xs font-medium text-ink-muted">Diubah Terakhir Oleh</dt>
+                <dd class="mt-0.5 font-medium text-ink">{{ $secretary->updater->name ?? 'System' }}</dd>
+            </div>
+            <div class="px-5 py-3.5">
+                <dt class="text-xs font-medium text-ink-muted">Tanggal Diubah</dt>
+                <dd class="mt-0.5 num text-ink-muted">{{ $secretary->updated_at->format('d M Y, H:i:s') }}</dd>
+            </div>
+        </dl>
+    </section>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+@endsection

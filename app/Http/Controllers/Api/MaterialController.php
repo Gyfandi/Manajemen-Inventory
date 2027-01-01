@@ -39,10 +39,12 @@ class MaterialController extends Controller
             'nama_material' => ['required', 'string', 'max:150'],
             'kategori_id' => ['required', 'integer', 'exists:categories,id'],
             'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
+            'stok' => ['nullable', 'integer', 'min:0'],
             'satuan' => ['required', 'string', 'max:30'],
             'deskripsi' => ['nullable', 'string'],
         ]);
 
+        $data['stok'] = $data['stok'] ?? 0;
         $material = Material::create($data);
 
         return response()->json([
@@ -65,9 +67,14 @@ class MaterialController extends Controller
             'nama_material' => ['sometimes', 'required', 'string', 'max:150'],
             'kategori_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
             'supplier_id' => ['sometimes', 'nullable', 'integer', 'exists:suppliers,id'],
+            'stok' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'satuan' => ['sometimes', 'required', 'string', 'max:30'],
             'deskripsi' => ['sometimes', 'nullable', 'string'],
         ]);
+
+        if (array_key_exists('stok', $data) && $data['stok'] === null) {
+            unset($data['stok']);
+        }
 
         $material->update($data);
 

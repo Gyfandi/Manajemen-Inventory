@@ -1,25 +1,41 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <div class="mb-6">
+        <h1 class="text-xl font-bold tracking-tight text-ink">Lupa Password</h1>
+        <p class="mt-1.5 text-sm leading-5 text-ink-muted">
+            Masukkan alamat email yang terdaftar pada akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang password.
+        </p>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-4" data-loading>
         @csrf
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="email" value="Alamat Email" />
+            <x-text-input
+                id="email"
+                name="email"
+                type="email"
+                :value="old('email')"
+                placeholder="nama@domain.com"
+                required
+                autofocus
+                @class(['ui-input-error' => $errors->has('email')])
+            />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+        <button type="submit" data-loading-text="Mengirim..." class="ui-btn ui-btn-primary w-full min-h-[44px]">
+            <x-icon name="spinner" class="hidden h-4 w-4 animate-spin" data-spinner />
+            <span data-label>Kirim Tautan Reset Password</span>
+        </button>
+
+        <div class="pt-2 text-center">
+            <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover hover:underline">
+                <x-icon name="arrow-left" class="h-4 w-4" />
+                <span>Kembali ke halaman masuk</span>
+            </a>
         </div>
     </form>
 </x-guest-layout>
