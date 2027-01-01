@@ -2,6 +2,8 @@
 
 Akses: hanya role `sekretaris`, header `Authorization: Bearer <token>`.
 
+Saat ubah material keluar, `harga_satuan` yang dikosongkan, atau material yang diganti tanpa harga baru, memakai harga masuk terakhir.
+
 | Method | Endpoint |
 |---|---|
 | GET, POST | `/api/material-masuk` |

@@ -121,4 +121,32 @@ class TransaksiApiTest extends TestCase
         $this->getJson('/api/material-masuk')->assertForbidden();
         $this->getJson('/api/material-keluar')->assertForbidden();
     }
+
+    public function test_ubah_keluar_menghitung_ulang_harga(): void
+    {
+        $this->login();
+        $besi = $this->material('BESI');
+        $semen = $this->material('SEMEN');
+        foreach ([[$besi, 5000], [$semen, 900]] as [$material, $harga]) {
+            $this->postJson('/api/material-masuk', [
+                'material_id' => $material->id, 'tanggal' => '2027-01-01', 'jumlah' => 10, 'harga_satuan' => $harga,
+            ])->assertCreated();
+        }
+
+        $id = $this->postJson('/api/material-keluar', [
+            'material_id' => $besi->id, 'tanggal' => '2027-01-02', 'jumlah' => 2,
+        ])->assertCreated()->json('data.id');
+        $url = "/api/material-keluar/{$id}";
+
+        // Harga dikosongkan.
+        $this->assertEquals(10000, $this->patchJson($url, ['harga_satuan' => null])->assertOk()->json('data.total_harga'));
+
+        // Ganti material, form masih membawa harga lama.
+        $data = $this->patchJson($url, ['material_id' => $semen->id, 'harga_satuan' => '5000.00'])->assertOk()->json('data');
+        $this->assertEquals([900, 1800], [$data['harga_satuan'], $data['total_harga']]);
+
+        // Harga yang diketik sendiri tetap dipakai.
+        $data = $this->patchJson($url, ['material_id' => $besi->id, 'harga_satuan' => 6000])->assertOk()->json('data');
+        $this->assertEquals(12000, $data['total_harga']);
+    }
 }
