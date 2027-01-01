@@ -25,7 +25,7 @@ class TransaksiApiTest extends TestCase
         ]);
     }
 
-    private function login(string $role = 'admin'): void
+    private function login(string $role = 'sekretaris'): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => $role]));
     }
@@ -103,6 +103,7 @@ class TransaksiApiTest extends TestCase
 
         $this->deleteJson("/api/material-masuk/{$id}")->assertUnprocessable();
         $this->assertSame(5, $material->fresh()->stok);
+        $this->login('admin');
         $this->deleteJson("/api/materials/{$material->id}")->assertUnprocessable();
     }
 
@@ -111,5 +112,13 @@ class TransaksiApiTest extends TestCase
         $this->login('owner');
 
         $this->getJson('/api/material-masuk')->assertForbidden();
+    }
+
+    public function test_admin_tidak_boleh_mengakses(): void
+    {
+        $this->login('admin');
+
+        $this->getJson('/api/material-masuk')->assertForbidden();
+        $this->getJson('/api/material-keluar')->assertForbidden();
     }
 }

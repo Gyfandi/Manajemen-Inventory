@@ -8,13 +8,9 @@
     :breadcrumbs="[['label' => 'Dashboard']]"
 >
     <x-slot name="actions">
-        <a href="{{ route('web.material-masuk.create') }}" class="ui-btn ui-btn-primary">
+        <a href="{{ route('web.material.create') }}" class="ui-btn ui-btn-primary">
             <x-icon name="plus" class="h-4 w-4" />
-            <span>Catat Material Masuk</span>
-        </a>
-        <a href="{{ route('laporan.index') }}" class="ui-btn ui-btn-secondary">
-            <x-icon name="report" class="h-4 w-4" />
-            <span>Buka Laporan</span>
+            <span>Tambah Material</span>
         </a>
     </x-slot>
 </x-page-header>
@@ -91,18 +87,13 @@
     <section class="ui-card xl:col-span-7 overflow-hidden">
         <div class="ui-card-header">
             <h2 class="text-base font-semibold text-ink">Aktivitas Transaksi Terbaru</h2>
-            <a href="{{ route('laporan.index') }}" class="text-xs font-semibold text-accent hover:text-accent-hover hover:underline">
-                Lihat semua laporan
-            </a>
         </div>
 
         @if($transaksiTerbaru->isEmpty())
             <x-empty-state
                 icon="report"
                 title="Belum ada transaksi tercatat"
-                description="Transaksi material masuk atau keluar yang Anda simpan akan muncul di sini."
-                :actionHref="route('web.material-masuk.create')"
-                actionLabel="Catat Transaksi Pertama"
+                description="Transaksi yang dicatat sekretaris akan muncul di sini."
             />
         @else
             <div class="ui-table-wrap">

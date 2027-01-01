@@ -19,14 +19,14 @@ class LaporanTest extends TestCase
         foreach (['admin', 'sekretaris', 'owner'] as $role) {
             $this->actingAs(User::factory()->create(['role' => $role]));
             $this->get("/{$role}/dashboard")->assertOk();
-            $this->get('/laporan')->assertOk();
+            $this->get('/laporan')->assertStatus($role === 'admin' ? 403 : 200);
         }
     }
 
     public function test_filter_laporan_dan_export_csv_memakai_transaksi_yang_sesuai(): void
     {
         $this->withoutVite();
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'sekretaris']);
         $material = Material::create([
             'kode_material' => 'BESI-01',
             'nama_material' => 'Besi Siku',

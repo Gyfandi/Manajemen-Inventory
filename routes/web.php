@@ -27,7 +27,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/owner/dashboard', [DashboardController::class, 'owner'])
         ->middleware('role:owner')->name('owner.dashboard');
 
-    Route::middleware('role:admin,sekretaris,owner')->prefix('laporan')->name('laporan.')->group(function () {
+    Route::middleware('role:sekretaris,owner')->prefix('laporan')->name('laporan.')->group(function () {
         Route::get('/', [LaporanController::class, 'index'])->name('index');
         Route::get('/export', [LaporanController::class, 'export'])->name('export');
     });
@@ -60,8 +60,8 @@ Route::name('web.')->middleware(['auth', 'aktif', 'role:admin'])->group(function
     Route::resource('kategori', \App\Http\Controllers\Web\CategoryController::class)->except('show')->parameters(['kategori' => 'kategori']);
 });
 
-// Form transaksi (admin dan sekretaris)
-Route::name('web.')->middleware(['auth', 'aktif', 'role:admin,sekretaris'])->group(function () {
+// Form transaksi (sekretaris)
+Route::name('web.')->middleware(['auth', 'aktif', 'role:sekretaris'])->group(function () {
     Route::resource('material-masuk', \App\Http\Controllers\Web\MaterialMasukController::class)->except('show')->parameters(['material-masuk' => 'id']);
     Route::resource('material-keluar', \App\Http\Controllers\Web\MaterialKeluarController::class)->except('show')->parameters(['material-keluar' => 'id']);
 });

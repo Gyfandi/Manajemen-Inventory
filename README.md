@@ -70,7 +70,7 @@ Catatan:
 
 | Role | Fitur Utama |
 |---|---|
-| Admin | Dashboard, manajemen material, kategori, supplier, user, sekretaris, owner, transaksi masuk/keluar, laporan, ekspor CSV, dan profil |
+| Admin | Dashboard, manajemen material, kategori, supplier, user, sekretaris, owner, dan profil |
 | Sekretaris | Dashboard operasional, input dan pengelolaan transaksi material masuk/keluar, laporan, ekspor CSV, dan profil |
 | Owner | Dashboard ringkasan, laporan, ekspor CSV, manajemen profil owner miliknya, dan profil |
 
@@ -93,7 +93,7 @@ Gunakan token dari respons sebagai header `Authorization: Bearer <token>` untuk 
 Pembatasan akses API:
 
 - Master data (`/api/materials`, `/api/categories`, `/api/suppliers`): hanya role `admin`.
-- Transaksi (`/api/material-masuk`, `/api/material-keluar`): hanya role `admin` dan `sekretaris`.
+- Transaksi (`/api/material-masuk`, `/api/material-keluar`): hanya role `sekretaris`.
 - Respons validasi menggunakan HTTP 422.
 
 ## Pengujian

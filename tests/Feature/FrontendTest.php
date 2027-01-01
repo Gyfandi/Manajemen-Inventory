@@ -24,6 +24,7 @@ class FrontendTest extends TestCase
         $this->post('/material', ['kode_material' => 'B01', 'nama_material' => 'Besi Siku', 'kategori_id' => $kategori->id, 'satuan' => 'batang'])->assertRedirect('/material');
         $material = Material::firstOrFail();
 
+        $this->actingAs(User::factory()->create(['role' => 'sekretaris']));
         $data = ['material_id' => $material->id, 'tanggal' => '2027-01-01'];
         $this->post('/material-masuk', $data + ['jumlah' => 10, 'harga_satuan' => 5000])->assertRedirect('/material-masuk');
         $this->post('/material-keluar', $data + ['jumlah' => 4, 'harga_satuan' => ''])->assertRedirect('/material-keluar');
@@ -35,15 +36,22 @@ class FrontendTest extends TestCase
         $this->put("/material-masuk/{$masuk->id}", $data + ['jumlah' => 12, 'harga_satuan' => 5000])->assertRedirect();
         $this->assertEquals(8, $material->fresh()->stok);
 
-        $this->delete("/kategori/{$kategori->id}")->assertSessionHas('error');
-
-        foreach (['kategori', 'material', 'material-masuk', 'material-keluar'] as $halaman) {
+        foreach (['material-masuk', 'material-keluar'] as $halaman) {
             $this->get("/$halaman")->assertOk();
             $this->get("/$halaman/create")->assertOk();
         }
         $this->get("/material-masuk/{$masuk->id}/edit")->assertOk();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->delete("/kategori/{$kategori->id}")->assertSessionHas('error');
+        foreach (['kategori', 'material'] as $halaman) {
+            $this->get("/$halaman")->assertOk();
+            $this->get("/$halaman/create")->assertOk();
+        }
         $this->get("/material/{$material->id}/edit")->assertOk();
         $this->get("/kategori/{$kategori->id}/edit")->assertOk();
+        $this->get('/material-masuk')->assertForbidden();
+        $this->get('/material-keluar')->assertForbidden();
     }
 
     public function test_sekretaris_tidak_bisa_buka_master_data(): void
