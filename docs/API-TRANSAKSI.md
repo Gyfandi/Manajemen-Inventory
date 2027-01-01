@@ -1,6 +1,6 @@
 # API Transaksi
 
-Akses: role `admin` dan `sekretaris`, header `Authorization: Bearer <token>`.
+Akses: hanya role `sekretaris`, header `Authorization: Bearer <token>`.
 
 | Method | Endpoint |
 |---|---|

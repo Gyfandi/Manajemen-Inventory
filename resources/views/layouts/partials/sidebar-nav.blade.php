@@ -33,11 +33,11 @@
     }
 
     $transaksiItems = [];
-    if (in_array($role, ['admin', 'sekretaris'], true)) {
+    if ($role === 'sekretaris') {
         $transaksiItems[] = ['label' => 'Material Masuk', 'href' => route('web.material-masuk.index'), 'icon' => 'masuk', 'active' => request()->routeIs('web.material-masuk.*')];
         $transaksiItems[] = ['label' => 'Material Keluar', 'href' => route('web.material-keluar.index'), 'icon' => 'keluar', 'active' => request()->routeIs('web.material-keluar.*')];
     }
-    if (in_array($role, ['admin', 'sekretaris', 'owner'], true)) {
+    if (in_array($role, ['sekretaris', 'owner'], true)) {
         $transaksiItems[] = ['label' => 'Laporan', 'href' => route('laporan.index'), 'icon' => 'report', 'active' => request()->routeIs('laporan.*')];
     }
     if (count($transaksiItems) > 0) {

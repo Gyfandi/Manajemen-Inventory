@@ -13,5 +13,5 @@ Route::middleware(['auth:sanctum', 'aktif'])->group(function () {
     Route::middleware('role:admin')->group(base_path('routes/api/master.php'));
 
     // Anggota 3: Material Masuk & Keluar
-    Route::middleware('role:admin,sekretaris')->group(base_path('routes/api/transaksi.php'));
+    Route::middleware('role:sekretaris')->group(base_path('routes/api/transaksi.php'));
 });
