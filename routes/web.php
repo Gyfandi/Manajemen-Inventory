@@ -47,4 +47,16 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Frontend CRUD master data (admin)
+Route::name('web.')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::resource('material', \App\Http\Controllers\Web\MaterialController::class)->except('show');
+    Route::resource('kategori', \App\Http\Controllers\Web\CategoryController::class)->except('show')->parameters(['kategori' => 'kategori']);
+});
+
+// Form transaksi (admin dan sekretaris)
+Route::name('web.')->middleware(['auth', 'role:admin,sekretaris'])->group(function () {
+    Route::resource('material-masuk', \App\Http\Controllers\Web\MaterialMasukController::class)->except('show')->parameters(['material-masuk' => 'id']);
+    Route::resource('material-keluar', \App\Http\Controllers\Web\MaterialKeluarController::class)->except('show')->parameters(['material-keluar' => 'id']);
+});
+
 require __DIR__.'/auth.php';
