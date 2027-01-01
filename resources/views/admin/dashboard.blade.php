@@ -31,8 +31,8 @@
                 <li><a href="{{ route('admin.suppliers.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Supplier</a></li>
                 <li><a href="{{ route('admin.secretaries.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Sekretaris</a></li>
                 <li><a href="{{ route('owner.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Owner</a></li>
-                <li><a href="#" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Material</a></li>
-                <li><a href="#" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Kategori</a></li>
+                <li><a href="{{ route('web.material.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Material</a></li>
+                <li><a href="{{ route('web.kategori.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Kategori</a></li>
             </ul>
         </aside>
 
