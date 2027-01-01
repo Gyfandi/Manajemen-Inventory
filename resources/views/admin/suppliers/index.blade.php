@@ -60,7 +60,7 @@
                 <x-badge tone="accent">Filter: "{{ $search }}"</x-badge>
             @endif
         </div>
-        <span class="text-xs font-medium text-ink-muted num">{{ $suppliers->count() }} data</span>
+        <span class="text-xs font-medium text-ink-muted num">{{ $suppliers->total() }} data</span>
     </div>
 
     @if($suppliers->isEmpty())
@@ -88,7 +88,7 @@
                 <tbody>
                     @foreach($suppliers as $index => $supplier)
                         <tr>
-                            <td class="num text-ink-muted">{{ $index + 1 }}</td>
+                            <td class="num text-ink-muted">{{ $suppliers->firstItem() + $index }}</td>
                             <td class="font-medium text-ink">{{ $supplier->nama_supplier }}</td>
                             <td class="num text-ink-muted whitespace-nowrap">{{ $supplier->telepon ?? '-' }}</td>
                             <td class="text-ink-muted">{{ $supplier->email ?? '-' }}</td>
@@ -123,6 +123,9 @@
                 </tbody>
             </table>
         </div>
+        @if($suppliers->hasPages())
+            <div class="border-t border-line px-4 py-3">{{ $suppliers->links() }}</div>
+        @endif
     @endif
 </section>
 @endsection
