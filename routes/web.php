@@ -4,6 +4,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\SecretaryController;
+use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\LaporanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -13,17 +15,19 @@ Route::get('/', function () {
 // Dashboard per role
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->middleware('role:admin')->name('admin.dashboard');
+    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])
+        ->middleware('role:admin')->name('admin.dashboard');
 
-    Route::get('/sekretaris/dashboard', function () {
-        return view('sekretaris.dashboard');
-    })->middleware('role:sekretaris')->name('sekretaris.dashboard');
+    Route::get('/sekretaris/dashboard', [DashboardController::class, 'sekretaris'])
+        ->middleware('role:sekretaris')->name('sekretaris.dashboard');
 
-    Route::get('/owner/dashboard', function () {
-        return view('owner.dashboard');
-    })->middleware('role:owner')->name('owner.dashboard');
+    Route::get('/owner/dashboard', [DashboardController::class, 'owner'])
+        ->middleware('role:owner')->name('owner.dashboard');
+
+    Route::middleware('role:admin,sekretaris,owner')->prefix('laporan')->name('laporan.')->group(function () {
+        Route::get('/', [LaporanController::class, 'index'])->name('index');
+        Route::get('/export', [LaporanController::class, 'export'])->name('export');
+    });
 
     // Manajemen Owner (Daftar, Detail, dan Edit Profil oleh Owner/Admin; Create & Delete dibatasi di Controller)
     Route::middleware(['role:admin,owner'])->group(function () {

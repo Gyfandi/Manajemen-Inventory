@@ -1,22 +1,5 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Sekretaris - CV Wijaya Las</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-100 p-6">
-    <h1 class="text-xl font-bold text-gray-800 mb-4">Dashboard Sekretaris</h1>
-
-    <div class="flex gap-4 mb-6">
-        <a href="{{ route('web.material-masuk.index') }}" class="bg-white shadow rounded p-4 text-blue-600">Material Masuk</a>
-        <a href="{{ route('web.material-keluar.index') }}" class="bg-white shadow rounded p-4 text-blue-600">Material Keluar</a>
-    </div>
-
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="text-red-500">Logout</button>
-    </form>
-</body>
-</html>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Sekretaris</title>@vite(['resources/css/app.css','resources/js/app.js'])</head>
+<body class="min-h-screen bg-slate-50 text-slate-800"><header class="bg-white border-b"><div class="mx-auto max-w-7xl px-4 py-4 flex flex-wrap justify-between gap-3"><h1 class="font-bold">Inventory CV Wijaya Las</h1><div class="flex items-center gap-4 text-sm">{{ Auth::user()->name }} · Sekretaris<form method="POST" action="{{ route('logout') }}">@csrf<button class="text-rose-600">Logout</button></form></div></div></header>
+<main class="mx-auto max-w-7xl px-4 py-6"><h2 class="mb-5 text-2xl font-bold">Dashboard Sekretaris</h2><nav class="mb-6 flex flex-wrap gap-3"><a class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white" href="{{ route('web.material-masuk.index') }}">Material Masuk</a><a class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white" href="{{ route('web.material-keluar.index') }}">Material Keluar</a><a class="rounded-lg bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm" href="{{ route('laporan.index') }}">Laporan & Ekspor</a></nav>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Jenis Material</p><p class="mt-2 text-2xl font-bold">{{ $totalMaterial }}</p></section><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Total Stok</p><p class="mt-2 text-2xl font-bold">{{ $totalStok }}</p></section><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Nilai Barang Masuk Bulan Ini</p><p class="mt-2 text-xl font-bold">Rp {{ number_format($masukBulanIni,0,',','.') }}</p></section><section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Nilai Barang Keluar Bulan Ini</p><p class="mt-2 text-xl font-bold">Rp {{ number_format($keluarBulanIni,0,',','.') }}</p></section></div>
+<div class="mt-6 grid gap-6 xl:grid-cols-2"><section class="rounded-xl bg-white p-5 shadow-sm"><h3 class="mb-4 font-semibold">Stok menipis (≤ 5)</h3>@forelse($stokMenipis as $material)<div class="flex justify-between border-t py-3 text-sm"><span>{{ $material->nama_material }}</span><strong class="text-amber-700">{{ $material->stok }} {{ $material->satuan }}</strong></div>@empty<p class="text-sm text-slate-500">Tidak ada material dengan stok menipis.</p>@endforelse</section><section class="rounded-xl bg-white p-5 shadow-sm"><div class="mb-4 flex justify-between"><h3 class="font-semibold">Transaksi terbaru</h3><a class="text-sm text-blue-700" href="{{ route('laporan.index') }}">Lihat laporan →</a></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="text-slate-500"><th class="py-2">Tanggal</th><th>Jenis</th><th>Material</th><th>Jumlah</th></tr></thead><tbody>@forelse($transaksiTerbaru as $row)<tr class="border-t"><td class="py-2">{{ $row['tanggal'] }}</td><td>{{ $row['jenis'] }}</td><td>{{ $row['material'] }}</td><td>{{ $row['jumlah'] }}</td></tr>@empty<tr><td colspan="4" class="py-4 text-slate-500">Belum ada transaksi.</td></tr>@endforelse</tbody></table></div></section></div></main></body></html>

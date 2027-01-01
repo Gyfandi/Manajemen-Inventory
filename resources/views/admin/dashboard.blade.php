@@ -1,67 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin - CV Wijaya Las</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-100">
-
-    <!-- Navbar -->
-    <nav class="bg-white shadow px-6 py-4 flex justify-between items-center">
-        <h1 class="text-lg font-bold text-gray-800">Sistem Inventory CV Wijaya Las</h1>
-        <div class="flex items-center gap-4">
-            <span class="text-sm text-gray-600">{{ Auth::user()->name }} (Admin)</span>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="text-sm text-red-500 hover:text-red-700">Logout</button>
-            </form>
-        </div>
-    </nav>
-
-    <!-- Sidebar + Content -->
-    <div class="flex">
-
-        <!-- Sidebar -->
-        <aside class="w-56 min-h-screen bg-white shadow p-4 mt-2">
-            <ul class="space-y-2">
-                <li class="font-semibold text-gray-700 px-2 py-1 bg-gray-100 rounded">Dashboard</li>
-                <li><a href="{{ route('admin.users.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen User</a></li>
-                <li><a href="{{ route('admin.suppliers.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Supplier</a></li>
-                <li><a href="{{ route('admin.secretaries.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Sekretaris</a></li>
-                <li><a href="{{ route('owner.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Owner</a></li>
-                <li><a href="{{ route('web.material.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Material</a></li>
-                <li><a href="{{ route('web.kategori.index') }}" class="block px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">Manajemen Kategori</a></li>
-            </ul>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="flex-1 p-6">
-            <h2 class="text-xl font-bold text-gray-700 mb-6">Dashboard Admin</h2>
-
-            <!-- Stats -->
-            <div class="grid grid-cols-3 gap-4">
-                <div class="bg-white rounded shadow p-4">
-                    <p class="text-sm text-gray-500">Total User</p>
-                    <p class="text-2xl font-bold text-gray-800">0</p>
-                </div>
-                <div class="bg-white rounded shadow p-4">
-                    <p class="text-sm text-gray-500">Total Supplier</p>
-                    <p class="text-2xl font-bold text-gray-800">0</p>
-                </div>
-                <div class="bg-white rounded shadow p-4">
-                    <p class="text-sm text-gray-500">Total Material</p>
-                    <p class="text-2xl font-bold text-gray-800">0</p>
-                </div>
-                <div class="bg-white rounded shadow p-4">
-                    <p class="text-sm text-gray-500">Total Kategori</p>
-                    <p class="text-2xl font-bold text-gray-800">0</p>
-                </div>
-            </div>
-        </main>
-
-    </div>
-
-</body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Admin</title>@vite(['resources/css/app.css', 'resources/js/app.js'])</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header class="bg-white border-b"><div class="mx-auto max-w-7xl px-4 py-4 flex flex-wrap items-center justify-between gap-3"><h1 class="font-bold text-lg">Inventory CV Wijaya Las</h1><div class="flex items-center gap-4 text-sm"><span>{{ Auth::user()->name }} · Admin</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="text-rose-600">Logout</button></form></div></div></header>
+<div class="mx-auto max-w-7xl px-4 py-6 lg:flex lg:gap-6">
+<aside class="mb-5 lg:mb-0 lg:w-56 lg:shrink-0"><nav class="flex gap-2 overflow-x-auto rounded-xl bg-white p-3 shadow-sm lg:flex-col"><a class="rounded-lg bg-blue-50 px-3 py-2 text-blue-700" href="{{ route('admin.dashboard') }}">Dashboard</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('admin.users.index') }}">Manajemen User</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('admin.suppliers.index') }}">Supplier</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('admin.secretaries.index') }}">Sekretaris</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('owner.index') }}">Owner</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('web.material.index') }}">Material</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('web.kategori.index') }}">Kategori</a><a class="rounded-lg px-3 py-2 hover:bg-slate-50" href="{{ route('laporan.index') }}">Laporan</a></nav></aside>
+<main class="min-w-0 flex-1"><h2 class="mb-5 text-2xl font-bold">Dashboard Admin</h2><div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+@foreach([['Total User',$totalUser],['Total Supplier',$totalSupplier],['Total Material',$totalMaterial],['Total Kategori',$totalKategori],['Total Stok',$totalStok],['Nilai Barang Masuk Bulan Ini','Rp '.number_format($masukBulanIni,0,',','.')],['Nilai Barang Keluar Bulan Ini','Rp '.number_format($keluarBulanIni,0,',','.')]] as [$label,$value])<section class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">{{ $label }}</p><p class="mt-2 text-2xl font-bold">{{ $value }}</p></section>@endforeach
+</div>
+<div class="mt-6 grid gap-6 xl:grid-cols-2"><section class="rounded-xl bg-white p-5 shadow-sm"><h3 class="mb-4 font-semibold">Stok menipis (≤ 5)</h3>@forelse($stokMenipis as $material)<div class="flex justify-between border-t py-3 text-sm"><span>{{ $material->nama_material }}</span><strong class="text-amber-700">{{ $material->stok }} {{ $material->satuan }}</strong></div>@empty<p class="text-sm text-slate-500">Tidak ada material dengan stok menipis.</p>@endforelse</section>
+<section class="rounded-xl bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-semibold">Aktivitas transaksi</h3><a class="text-sm text-blue-700" href="{{ route('laporan.index') }}">Buka laporan →</a></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="text-slate-500"><th class="py-2">Tanggal</th><th>Jenis</th><th>Material</th><th>Jumlah</th></tr></thead><tbody>@forelse($transaksiTerbaru as $row)<tr class="border-t"><td class="py-2">{{ $row['tanggal'] }}</td><td>{{ $row['jenis'] }}</td><td>{{ $row['material'] }}</td><td>{{ $row['jumlah'] }}</td></tr>@empty<tr><td colspan="4" class="py-4 text-slate-500">Belum ada transaksi.</td></tr>@endforelse</tbody></table></div></section></div></main></div></body></html>
