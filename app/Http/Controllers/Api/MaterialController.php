@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Material;
+use App\Models\MaterialKeluar;
+use App\Models\MaterialMasuk;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -77,6 +79,11 @@ class MaterialController extends Controller
 
     public function destroy(Material $material): JsonResponse
     {
+        if (MaterialMasuk::where('material_id', $material->id)->exists()
+            || MaterialKeluar::where('material_id', $material->id)->exists()) {
+            return response()->json(['message' => 'Material sudah memiliki transaksi, tidak dapat dihapus.'], 422);
+        }
+
         $material->delete();
 
         return response()->json(['message' => 'Material berhasil dihapus.']);
