@@ -19,7 +19,7 @@ class SupplierController extends Controller
             return $query->where('nama_supplier', 'like', "%{$search}%")
                          ->orWhere('telepon', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
-        })->latest()->get();
+        })->latest()->paginate(10)->withQueryString();
 
         return view('admin.suppliers.index', compact('suppliers', 'search'));
     }
@@ -103,6 +103,11 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier)
     {
+        if ($supplier->materials()->exists()) {
+            return redirect()->route('admin.suppliers.index')
+                             ->with('error', 'Supplier tidak dapat dihapus karena masih digunakan oleh material.');
+        }
+
         $supplier->delete();
 
         return redirect()->route('admin.suppliers.index')

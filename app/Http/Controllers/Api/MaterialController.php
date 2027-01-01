@@ -67,14 +67,11 @@ class MaterialController extends Controller
             'nama_material' => ['sometimes', 'required', 'string', 'max:150'],
             'kategori_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
             'supplier_id' => ['sometimes', 'nullable', 'integer', 'exists:suppliers,id'],
-            'stok' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            // Stok hanya berubah lewat transaksi material masuk/keluar.
+            'stok' => ['prohibited'],
             'satuan' => ['sometimes', 'required', 'string', 'max:30'],
             'deskripsi' => ['sometimes', 'nullable', 'string'],
-        ]);
-
-        if (array_key_exists('stok', $data) && $data['stok'] === null) {
-            unset($data['stok']);
-        }
+        ], ['stok.prohibited' => 'Stok hanya bisa diubah lewat transaksi material masuk atau keluar.']);
 
         $material->update($data);
 

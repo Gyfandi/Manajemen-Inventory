@@ -66,14 +66,21 @@ class MaterialController extends CrudController
 
     protected function fields(): array
     {
-        return [
+        $fields = [
             'kode_material' => ['Kode Material', 'text', true],
             'nama_material' => ['Nama Material', 'text', true],
             'kategori_id' => ['Kategori', 'select', true, $this->opsiKategori()],
             'supplier_id' => ['Supplier', 'select', false, $this->opsiSupplier()],
-            'stok' => ['Jumlah Stok', 'number', false],
+            'stok' => ['Stok Awal', 'number', false],
             'satuan' => ['Satuan', 'select', true, $this->opsiSatuan()],
             'deskripsi' => ['Deskripsi', 'textarea', false],
         ];
+
+        // Saat edit, stok tidak bisa diubah.
+        if (request()->routeIs('web.material.edit')) {
+            unset($fields['stok']);
+        }
+
+        return $fields;
     }
 }
