@@ -15,15 +15,15 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
-    })->name('admin.dashboard');
+    })->middleware('role:admin')->name('admin.dashboard');
 
     Route::get('/sekretaris/dashboard', function () {
         return view('sekretaris.dashboard');
-    })->name('sekretaris.dashboard');
+    })->middleware('role:sekretaris')->name('sekretaris.dashboard');
 
     Route::get('/owner/dashboard', function () {
         return view('owner.dashboard');
-    })->name('owner.dashboard');
+    })->middleware('role:owner')->name('owner.dashboard');
 
     // Manajemen Owner (Daftar, Detail, dan Edit Profil oleh Owner/Admin; Create & Delete dibatasi di Controller)
     Route::middleware(['role:admin,owner'])->group(function () {
