@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Halaman web memanggil /api lewat Fetch memakai sesi login + token CSRF.
+        $middleware->statefulApi();
+
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'aktif' => \App\Http\Middleware\EnsureUserIsActive::class,

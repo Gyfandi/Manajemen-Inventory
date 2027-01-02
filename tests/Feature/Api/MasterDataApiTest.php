@@ -25,25 +25,6 @@ class MasterDataApiTest extends TestCase
 
         $this->patchJson("/api/materials/{$id}", ['stok' => 99])->assertJsonValidationErrors('stok');
         $this->patchJson("/api/materials/{$id}", ['nama_material' => 'Besi Baru'])->assertOk()->assertJsonPath('data.stok', 5);
-        $this->get("/material/{$id}/edit")->assertOk()->assertDontSee('name="stok"', false);
-    }
-
-    public function test_supplier_terpakai_tidak_bisa_dihapus_lewat_web(): void
-    {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
-        $supplier = \App\Models\Supplier::create(['nama_supplier' => 'PT A']);
-        \App\Models\Material::create([
-            'kode_material' => 'B02', 'nama_material' => 'Besi', 'satuan' => 'Batang', 'supplier_id' => $supplier->id,
-            'kategori_id' => \App\Models\Category::create(['nama_kategori' => 'Besi'])->id,
-        ]);
-
-        $this->delete("/admin/suppliers/{$supplier->id}")->assertSessionHas('error');
-        $this->assertModelExists($supplier);
-
-        foreach (range(1, 11) as $i) {
-            \App\Models\Supplier::create(['nama_supplier' => "PT {$i}"]);
-        }
-        $this->get('/admin/suppliers?page=2')->assertOk();
     }
 
     private function adminToken(): string

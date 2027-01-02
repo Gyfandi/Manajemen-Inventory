@@ -103,3 +103,7 @@ php artisan test
 ```
 
 Tes mencakup alur CRUD master data dan transaksi, perhitungan stok, validasi transaksi, pembatasan role, dashboard, filter laporan, ekspor CSV, dan API Sanctum.
+
+## Frontend dan Integrasi API
+
+Halaman material, kategori, supplier, dan material masuk/keluar melakukan CRUD, pencarian, dan pagination lewat Fetch API ke `/api` (`resources/js/crud.js`). Halaman web memakai sesi login Sanctum dan token CSRF; klien luar seperti Postman memakai Bearer token. Jalankan `npm run build` setelah mengambil perubahan frontend.
