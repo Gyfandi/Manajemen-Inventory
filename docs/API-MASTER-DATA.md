@@ -42,7 +42,7 @@ Respons daftar menggunakan struktur pagination bawaan Laravel (`data`, `current_
 | `nama_material` | Ya | String, maksimum 150 karakter |
 | `kategori_id` | Ya | ID kategori yang tersedia |
 | `supplier_id` | Tidak | ID supplier yang tersedia atau `null` |
-| `stok` | Tidak | Stok awal, hanya saat tambah (`POST`). Ditolak (422) saat ubah |
+| `stok` | Tidak boleh dikirim | Material baru mulai dari 0. Stok hanya berubah lewat transaksi (422 jika dikirim) |
 | `satuan` | Ya | String, maksimum 30 karakter |
 | `deskripsi` | Tidak | String atau `null` |
 

@@ -13,18 +13,17 @@ class MasterDataApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_stok_tidak_bisa_diubah_lewat_material(): void
+    public function test_stok_material_hanya_dari_transaksi(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
-        $kategori = \App\Models\Category::create(['nama_kategori' => 'Besi']);
+        $data = [
+            'kode_material' => 'B01', 'nama_material' => 'Besi', 'satuan' => 'Batang',
+            'kategori_id' => \App\Models\Category::create(['nama_kategori' => 'Besi'])->id,
+        ];
 
-        $id = $this->postJson('/api/materials', [
-            'kode_material' => 'B01', 'nama_material' => 'Besi', 'kategori_id' => $kategori->id,
-            'satuan' => 'Batang', 'stok' => 5,
-        ])->assertCreated()->json('data.id');
-
+        $this->postJson('/api/materials', $data + ['stok' => 5])->assertJsonValidationErrors('stok');
+        $id = $this->postJson('/api/materials', $data)->assertCreated()->assertJsonPath('data.stok', 0)->json('data.id');
         $this->patchJson("/api/materials/{$id}", ['stok' => 99])->assertJsonValidationErrors('stok');
-        $this->patchJson("/api/materials/{$id}", ['nama_material' => 'Besi Baru'])->assertOk()->assertJsonPath('data.stok', 5);
     }
 
     private function adminToken(): string

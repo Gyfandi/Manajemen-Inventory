@@ -121,17 +121,13 @@ document.addEventListener('alpine:init', () => {
             return daftar;
         },
 
-        tampilField(f) {
-            return !(f.createOnly && this.editId);
-        },
-
         async buka(item = null) {
             this.errors = {};
             this.pesanForm = '';
             this.editId = item?.id ?? null;
             this.form = {};
             for (const f of this.config.fields) {
-                let nilai = item ? item[f.name] : (f.type === 'date' ? hariIni() : (f.name === 'stok' ? 0 : ''));
+                let nilai = item ? item[f.name] : (f.type === 'date' ? hariIni() : '');
                 if (f.type === 'date' && nilai) nilai = String(nilai).slice(0, 10);
                 this.form[f.name] = nilai === null || nilai === undefined ? '' : String(nilai);
             }
@@ -153,7 +149,7 @@ document.addEventListener('alpine:init', () => {
             this.pesanForm = '';
             const body = {};
             for (const f of this.config.fields) {
-                if (this.tampilField(f)) body[f.name] = this.form[f.name] === '' ? null : this.form[f.name];
+                body[f.name] = this.form[f.name] === '' ? null : this.form[f.name];
             }
             try {
                 const data = await api(this.editId ? `${this.config.url}/${this.editId}` : this.config.url, {
