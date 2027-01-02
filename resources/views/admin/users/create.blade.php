@@ -70,7 +70,7 @@
 
             <div class="sm:col-span-2">
                 <label for="password" class="ui-label">Password <span class="text-red-700">*</span></label>
-                <input id="password" type="password" name="password" placeholder="Minimal 6 karakter" @class(['ui-input', 'ui-input-error' => $errors->has('password')]) required>
+                <input id="password" type="password" name="password" placeholder="Minimal 8 karakter" @class(['ui-input', 'ui-input-error' => $errors->has('password')]) required>
                 @error('password')<p class="mt-1.5 text-xs font-medium text-red-700">{{ $message }}</p>@enderror
             </div>
         </div>

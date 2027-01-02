@@ -100,6 +100,43 @@ class AksesTest extends TestCase
         $this->actingAs(User::where('role', 'admin')->first())->get('/admin/dashboard')->assertViewHas('jumlahMenipis', 8);
     }
 
+    public function test_owner_aktif_terakhir_tidak_bisa_dinonaktifkan(): void
+    {
+        $admin = $this->akun('admin');
+        $user = $this->akun('owner');
+        $owner = Owner::where('user_id', $user->id)->first();
+
+        $this->actingAs($admin)->put(route('owner.update', $owner), [
+            'nama' => 'O', 'username' => $user->username, 'email' => $user->email, 'no_telp' => '1', 'status' => 'nonaktif',
+        ])->assertSessionHasErrors('status');
+        $this->assertSame('aktif', $owner->fresh()->status);
+    }
+
+    public function test_akun_yang_punya_transaksi_tidak_bisa_dihapus(): void
+    {
+        $this->seed();
+        $admin = User::where('role', 'admin')->first();
+        $sekretaris = User::where('role', 'sekretaris')->first();
+        $sekretaris->sinkronProfil();
+        $profil = Secretary::where('user_id', $sekretaris->id)->first();
+
+        $this->actingAs($admin)->delete("/admin/secretaries/{$profil->id}")->assertSessionHas('error');
+        $this->delete("/admin/users/{$sekretaris->id}")->assertSessionHas('error');
+        $this->assertModelExists($sekretaris);
+    }
+
+    public function test_password_pendek_ditolak_dan_404_api_berbahasa_indonesia(): void
+    {
+        $admin = $this->akun('admin');
+
+        $this->actingAs($admin)->post('/admin/users', [
+            'name' => 'P', 'username' => 'pp', 'email' => 'p@x.com', 'password' => '123456', 'role' => 'sekretaris',
+        ])->assertSessionHasErrors('password');
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/materials/999999')
+            ->assertNotFound()->assertExactJson(['message' => 'Data tidak ditemukan.']);
+    }
+
     public function test_admin_tidak_bisa_menghapus_akun_sendiri(): void
     {
         $admin = $this->akun('admin');

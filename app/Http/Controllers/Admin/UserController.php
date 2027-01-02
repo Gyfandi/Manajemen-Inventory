@@ -33,7 +33,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'username' => 'required|string|unique:users|max:50',
             'email' => 'required|email|unique:users|max:100',
-            'password' => 'required|min:6',
+            'password' => 'required|string|min:8',
             'role' => 'required|in:admin,sekretaris,owner',
         ]);
 
@@ -60,6 +60,7 @@ class UserController extends Controller
             'username' => 'required|string|max:50|unique:users,username,' . $user->id,
             'email' => 'required|email|max:100|unique:users,email,' . $user->id,
             'role' => 'required|in:admin,sekretaris,owner',
+            'password' => 'nullable|string|min:8',
         ]);
 
         if ($user->is($request->user()) && $request->role !== $user->role) {
@@ -96,6 +97,11 @@ class UserController extends Controller
 
         if ($user->isOwnerAktifTerakhir()) {
             return redirect()->route('admin.users.index')->with('error', 'Minimal harus ada satu owner aktif.');
+        }
+
+        if ($user->punyaTransaksi()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Akun sudah mencatat transaksi, tidak dapat dihapus. Nonaktifkan lewat menu Sekretaris.');
         }
 
         $user->delete();
