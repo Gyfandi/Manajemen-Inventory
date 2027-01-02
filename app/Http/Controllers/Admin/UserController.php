@@ -66,6 +66,10 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'Anda tidak bisa mengubah role akun sendiri.']);
         }
 
+        if ($request->role !== 'owner' && $user->isOwnerAktifTerakhir()) {
+            return back()->withErrors(['role' => 'Minimal harus ada satu owner aktif.']);
+        }
+
         DB::transaction(function () use ($request, $user) {
             $user->update([
                 'name' => $request->name,
@@ -88,6 +92,10 @@ class UserController extends Controller
     {
         if ($user->is($request->user())) {
             return redirect()->route('admin.users.index')->with('error', 'Anda tidak bisa menghapus akun sendiri.');
+        }
+
+        if ($user->isOwnerAktifTerakhir()) {
+            return redirect()->route('admin.users.index')->with('error', 'Minimal harus ada satu owner aktif.');
         }
 
         $user->delete();

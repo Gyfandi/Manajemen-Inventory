@@ -17,6 +17,7 @@ class DashboardController extends Controller
     {
         return [
             'totalMaterial' => Material::count(),
+            'jumlahMenipis' => Material::where('stok', '<=', 5)->count(),
             'stokMenipis' => Material::where('stok', '<=', 5)->orderBy('stok')->take(5)->get(),
             'totalStok' => (int) Material::sum('stok'),
             'masukBulanIni' => MaterialMasuk::whereBetween('tanggal', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])->sum('total_harga'),

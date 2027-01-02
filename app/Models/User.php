@@ -33,6 +33,13 @@ class User extends Authenticatable
         ];
     }
 
+    // Sistem harus selalu punya minimal satu owner aktif.
+    public function isOwnerAktifTerakhir(): bool
+    {
+        return $this->role === 'owner'
+            && Owner::where('status', 'aktif')->where('user_id', '!=', $this->id)->doesntExist();
+    }
+
     // Samakan tabel profil (sekretaris/owner) dengan role akun.
     public function sinkronProfil(): void
     {

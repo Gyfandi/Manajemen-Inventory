@@ -120,6 +120,8 @@ php artisan serve
 
 3. Buka `http://127.0.0.1:8000`.
 
+`--seed` juga mengisi contoh supplier, kategori, material, dan transaksi. Akun hanya bisa dihapus oleh admin.
+
 Di Git Bash, ganti `copy` dengan `cp`. Sesuaikan `DB_*` di `.env` bila perlu, dan pastikan `APP_LOCALE=id`. Jangan commit file `.env`.
 
 ## Cara Login dan Akun Demo
