@@ -75,7 +75,7 @@
             </div>
             <div class="px-5 py-3.5">
                 <dt class="text-xs font-medium text-ink-muted">Tanggal Dibuat</dt>
-                <dd class="mt-0.5 num text-ink-muted">{{ $secretary->created_at->format('d M Y, H:i:s') }}</dd>
+                <dd class="mt-0.5 num text-ink-muted">{{ $secretary->created_at->translatedFormat('d M Y, H:i:s') }}</dd>
             </div>
             <div class="px-5 py-3.5">
                 <dt class="text-xs font-medium text-ink-muted">Diubah Terakhir Oleh</dt>
@@ -83,7 +83,7 @@
             </div>
             <div class="px-5 py-3.5">
                 <dt class="text-xs font-medium text-ink-muted">Tanggal Diubah</dt>
-                <dd class="mt-0.5 num text-ink-muted">{{ $secretary->updated_at->format('d M Y, H:i:s') }}</dd>
+                <dd class="mt-0.5 num text-ink-muted">{{ $secretary->updated_at->translatedFormat('d M Y, H:i:s') }}</dd>
             </div>
         </dl>
     </section>

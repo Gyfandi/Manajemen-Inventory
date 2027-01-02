@@ -88,7 +88,7 @@
         <dl class="divide-y divide-line text-sm">
             <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-2 sm:gap-4">
                 <dt class="font-medium text-ink-muted">Dibuat Pada</dt>
-                <dd class="num text-ink">{{ $owner->created_at->format('d F Y H:i:s') }}</dd>
+                <dd class="num text-ink">{{ $owner->created_at->translatedFormat('d F Y H:i:s') }}</dd>
             </div>
             <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-2 sm:gap-4">
                 <dt class="font-medium text-ink-muted">Dibuat Oleh</dt>
@@ -96,7 +96,7 @@
             </div>
             <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-2 sm:gap-4">
                 <dt class="font-medium text-ink-muted">Terakhir Diupdate</dt>
-                <dd class="num text-ink">{{ $owner->updated_at->format('d F Y H:i:s') }}</dd>
+                <dd class="num text-ink">{{ $owner->updated_at->translatedFormat('d F Y H:i:s') }}</dd>
             </div>
             <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-2 sm:gap-4">
                 <dt class="font-medium text-ink-muted">Diupdate Oleh</dt>

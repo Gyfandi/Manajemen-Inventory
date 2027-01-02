@@ -115,7 +115,7 @@
                                     <x-badge tone="danger">Nonaktif</x-badge>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap num text-ink-muted">{{ $owner->created_at->format('d M Y') }}</td>
+                            <td class="whitespace-nowrap num text-ink-muted">{{ $owner->created_at->translatedFormat('d M Y') }}</td>
                             <td class="text-right whitespace-nowrap">
                                 <div class="inline-flex items-center justify-end gap-1.5">
                                     <a href="{{ route('owner.show', $owner->id) }}" class="ui-btn-icon border-line-strong bg-surface text-accent hover:bg-accent-soft" title="Lihat Detail" aria-label="Detail {{ $owner->nama }}">

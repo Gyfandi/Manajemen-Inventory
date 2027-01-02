@@ -109,7 +109,7 @@
                     <tbody>
                         @foreach($transaksiTerbaru as $row)
                             <tr>
-                                <td class="whitespace-nowrap num text-ink-muted">{{ \Illuminate\Support\Carbon::parse($row['tanggal'])->format('d M Y') }}</td>
+                                <td class="whitespace-nowrap num text-ink-muted">{{ \Illuminate\Support\Carbon::parse($row['tanggal'])->translatedFormat('d M Y') }}</td>
                                 <td>
                                     @if($row['jenis'] === 'Masuk')
                                         <x-badge tone="success">Masuk</x-badge>
