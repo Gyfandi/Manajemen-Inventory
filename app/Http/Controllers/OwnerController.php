@@ -126,6 +126,10 @@ class OwnerController extends Controller
             abort(403, 'Akses ditolak. Anda hanya diperbolehkan mengubah data profil Anda sendiri.');
         }
 
+        if ($request->status === 'nonaktif' && $owner->status === 'aktif' && $owner->user?->isOwnerAktifTerakhir()) {
+            return back()->withInput()->withErrors(['status' => 'Minimal harus ada satu owner aktif.']);
+        }
+
         DB::transaction(function () use ($request, $owner) {
             // 1. Update data akun User
             $user = $owner->user;

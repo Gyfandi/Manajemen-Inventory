@@ -40,6 +40,13 @@ class User extends Authenticatable
             && Owner::where('status', 'aktif')->where('user_id', '!=', $this->id)->doesntExist();
     }
 
+    // Akun yang pernah mencatat transaksi dipertahankan agar riwayat laporan tetap utuh.
+    public function punyaTransaksi(): bool
+    {
+        return MaterialMasuk::where('user_id', $this->id)->exists()
+            || MaterialKeluar::where('user_id', $this->id)->exists();
+    }
+
     // Samakan tabel profil (sekretaris/owner) dengan role akun.
     public function sinkronProfil(): void
     {

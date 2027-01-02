@@ -146,7 +146,9 @@ class OwnerTest extends TestCase
 
         $this->assertDatabaseHas('owner', ['nama' => 'Owner Edit Mandiri', 'username' => 'owner.updated']);
 
-        // 2. Admin update profil owner
+        // 2. Admin update profil owner. Perlu owner aktif lain agar owner ini boleh dinonaktifkan.
+        User::factory()->create(['role' => 'owner'])->sinkronProfil();
+
         $response2 = $this->actingAs($admin)
             ->put(route('owner.update', $owner->id), [
                 'nama' => 'Owner Edit Admin',

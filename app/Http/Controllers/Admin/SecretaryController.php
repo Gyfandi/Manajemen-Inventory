@@ -145,6 +145,11 @@ class SecretaryController extends Controller
      */
     public function destroy(Secretary $secretary)
     {
+        if ($secretary->user?->punyaTransaksi()) {
+            return redirect()->route('admin.secretaries.index')
+                             ->with('error', 'Sekretaris sudah mencatat transaksi, tidak dapat dihapus. Ubah statusnya menjadi nonaktif.');
+        }
+
         DB::transaction(function () use ($secretary) {
             // Hapus user terkait (akan otomatis men-trigger cascade delete pada sekretaris jika diset di foreign key, 
             // namun kita hapus keduanya secara eksplisit untuk keamanan)
