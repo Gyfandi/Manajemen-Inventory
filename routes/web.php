@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\SecretaryController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LaporanController;
@@ -42,9 +41,6 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         // Manajemen User
         Route::resource('admin/users', UserController::class)->names('admin.users');
 
-        // Manajemen Supplier (sesuai activity diagram: Read + Update Data Supplier)
-        Route::resource('admin/suppliers', SupplierController::class)->names('admin.suppliers');
-
         // Manajemen Sekretaris
         Route::resource('admin/secretaries', SecretaryController::class)->names('admin.secretaries');
     });
@@ -54,16 +50,21 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Frontend CRUD master data (admin)
-Route::name('web.')->middleware(['auth', 'aktif', 'role:admin'])->group(function () {
-    Route::resource('material', \App\Http\Controllers\Web\MaterialController::class)->except('show');
-    Route::resource('kategori', \App\Http\Controllers\Web\CategoryController::class)->except('show')->parameters(['kategori' => 'kategori']);
+// Halaman CRUD: hanya menampilkan kerangka, datanya diambil dari /api lewat Fetch.
+$halaman = function (string $url, string $nama, string $kunci) {
+    Route::view($url, 'panel.crud', ['halaman' => $kunci, 'baru' => false])->name("{$nama}.index");
+    Route::view("{$url}/create", 'panel.crud', ['halaman' => $kunci, 'baru' => true])->name("{$nama}.create");
+};
+
+Route::middleware(['auth', 'aktif', 'role:admin'])->group(function () use ($halaman) {
+    $halaman('material', 'web.material', 'material');
+    $halaman('kategori', 'web.kategori', 'kategori');
+    $halaman('admin/suppliers', 'admin.suppliers', 'supplier');
 });
 
-// Form transaksi (sekretaris)
-Route::name('web.')->middleware(['auth', 'aktif', 'role:sekretaris'])->group(function () {
-    Route::resource('material-masuk', \App\Http\Controllers\Web\MaterialMasukController::class)->except('show')->parameters(['material-masuk' => 'id']);
-    Route::resource('material-keluar', \App\Http\Controllers\Web\MaterialKeluarController::class)->except('show')->parameters(['material-keluar' => 'id']);
+Route::middleware(['auth', 'aktif', 'role:sekretaris'])->group(function () use ($halaman) {
+    $halaman('material-masuk', 'web.material-masuk', 'masuk');
+    $halaman('material-keluar', 'web.material-keluar', 'keluar');
 });
 
 require __DIR__.'/auth.php';

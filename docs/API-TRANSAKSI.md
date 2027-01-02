@@ -17,3 +17,7 @@ Body: `material_id`, `tanggal` (YYYY-MM-DD), `jumlah` (bilangan bulat >= 1), `ha
 - `total_harga` = `jumlah` x `harga_satuan`, dihitung server.
 - Stok disimpan di `materials.stok`. Perubahan yang membuat stok negatif ditolak (422).
 - Daftar mendukung `search` (kode/nama material), `page`, `per_page`.
+
+## Pilihan material
+
+`GET /api/material-options` (role `sekretaris`): daftar material beserta stok untuk dropdown form transaksi.
