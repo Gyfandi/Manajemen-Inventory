@@ -1,6 +1,90 @@
 # Inventory Gudang
 
-Aplikasi web berbasis Laravel untuk mengelola material, kategori, supplier, transaksi material masuk/keluar, stok, dashboard berdasarkan role, dan laporan inventory.
+**Tema:** sistem inventaris material gudang. Aplikasi web berbasis Laravel untuk mengelola material, kategori, supplier, transaksi material masuk/keluar, stok, dashboard berdasarkan role, dan laporan inventory.
+
+Project UAS Pemrograman Web 2026/2027 Semester Ganjil.
+
+## Arsitektur Singkat
+
+```text
+Browser (Blade + Alpine.js)
+   |  Fetch API, cookie sesi + token CSRF
+   v
+Laravel REST API (/api) -> Middleware (Sanctum, akun aktif, role) -> Controller -> Eloquent -> MySQL
+   ^
+   |  Bearer token
+Postman / klien lain
+```
+
+Dashboard, laporan, dan manajemen akun dirender di server (Blade). CRUD material, kategori, supplier, dan transaksi berjalan asinkron lewat Fetch API (`resources/js/crud.js`).
+
+## ERD
+
+```mermaid
+erDiagram
+    users ||--o| sekretaris : "profil"
+    users ||--o| owner : "profil"
+    users ||--o{ material_masuk : "mencatat"
+    users ||--o{ material_keluar : "mencatat"
+    categories ||--o{ materials : "mengelompokkan"
+    suppliers |o--o{ materials : "memasok"
+    materials ||--o{ material_masuk : "masuk"
+    materials ||--o{ material_keluar : "keluar"
+
+    users {
+        bigint id PK
+        string name
+        string username UK
+        string email UK
+        enum role
+    }
+    sekretaris {
+        bigint id PK
+        bigint user_id FK
+        enum status
+    }
+    owner {
+        bigint id PK
+        bigint user_id FK
+        string jabatan
+        enum status
+    }
+    categories {
+        bigint id PK
+        string nama_kategori UK
+    }
+    suppliers {
+        bigint id PK
+        string nama_supplier
+    }
+    materials {
+        bigint id PK
+        string kode_material UK
+        string nama_material
+        bigint kategori_id FK
+        bigint supplier_id FK
+        int stok
+        string satuan
+    }
+    material_masuk {
+        bigint id PK
+        bigint material_id FK
+        bigint user_id FK
+        date tanggal
+        int jumlah
+        decimal harga_satuan
+        decimal total_harga
+    }
+    material_keluar {
+        bigint id PK
+        bigint material_id FK
+        bigint user_id FK
+        date tanggal
+        int jumlah
+        decimal harga_satuan
+        decimal total_harga
+    }
+```
 
 ## Teknologi
 
@@ -19,7 +103,12 @@ Aplikasi web berbasis Laravel untuk mengelola material, kategori, supplier, tran
 
 ## Menjalankan Aplikasi
 
+1. Nyalakan MySQL (Laragon: **Start All**) dan buat database `inventory`.
+2. Jalankan:
+
 ```bash
+git clone https://github.com/Gyfandi/Manajemen-Inventory.git
+cd Manajemen-Inventory
 composer install
 copy .env.example .env
 php artisan key:generate
@@ -29,13 +118,9 @@ npm run build
 php artisan serve
 ```
 
-Pada PowerShell, salin konfigurasi dengan:
+3. Buka `http://127.0.0.1:8000`.
 
-```powershell
-Copy-Item .env.example .env
-```
-
-Ubah konfigurasi `DB_*` di `.env` apabila menggunakan database selain SQLite. Jangan pernah membagikan file `.env`, token API, atau kredensial produksi ke repositori.
+Di Git Bash, ganti `copy` dengan `cp`. Sesuaikan `DB_*` di `.env` bila perlu, dan pastikan `APP_LOCALE=id`. Jangan commit file `.env`.
 
 ## Cara Login dan Akun Demo
 
@@ -76,25 +161,35 @@ Catatan:
 
 ## API
 
-Login API tersedia di `POST /api/login` dengan body JSON:
+Base URL: `http://127.0.0.1:8000/api`. Kirim header `Accept: application/json`. Login:
 
 ```json
-{
-  "username": "admin",
-  "password": "password"
-}
+POST /api/login
+{ "username": "admin", "password": "password" }
 ```
 
-Gunakan token dari respons sebagai header `Authorization: Bearer <token>` untuk mengakses endpoint lain:
+Gunakan token dari respons sebagai header `Authorization: Bearer <token>`. Login dibatasi 5 kali per menit.
 
-- [Dokumentasi API Master Data](docs/API-MASTER-DATA.md)
-- [Dokumentasi API Transaksi](docs/API-TRANSAKSI.md)
+| Method | Endpoint | Role | Fungsi |
+|---|---|---|---|
+| POST | `/login` | publik | Ambil token |
+| GET | `/me` | semua | Data akun aktif |
+| POST | `/logout` | semua | Hapus token |
+| GET, POST | `/categories` | admin | Daftar, tambah kategori |
+| GET, PUT, DELETE | `/categories/{id}` | admin | Detail, ubah, hapus |
+| GET, POST | `/suppliers` | admin | Daftar, tambah supplier |
+| GET, PUT, DELETE | `/suppliers/{id}` | admin | Detail, ubah, hapus |
+| GET, POST | `/materials` | admin | Daftar, tambah material |
+| GET, PUT, DELETE | `/materials/{id}` | admin | Detail, ubah, hapus |
+| GET | `/material-options` | sekretaris | Pilihan material dan stok |
+| GET, POST | `/material-masuk` | sekretaris | Daftar, catat barang masuk |
+| GET, PUT, DELETE | `/material-masuk/{id}` | sekretaris | Detail, ubah, hapus |
+| GET, POST | `/material-keluar` | sekretaris | Daftar, catat barang keluar |
+| GET, PUT, DELETE | `/material-keluar/{id}` | sekretaris | Detail, ubah, hapus |
 
-Pembatasan akses API:
+Daftar data mendukung `?search=`, `?page=`, dan `?per_page=` (maksimum 100). Kode status: `200`, `201`, `401`, `403`, `404`, `422`, `429`.
 
-- Master data (`/api/materials`, `/api/categories`, `/api/suppliers`): hanya role `admin`.
-- Transaksi (`/api/material-masuk`, `/api/material-keluar`): hanya role `sekretaris`.
-- Respons validasi menggunakan HTTP 422.
+Detail field: [API Master Data](docs/API-MASTER-DATA.md) dan [API Transaksi](docs/API-TRANSAKSI.md). Koleksi Postman: `Manajemen-Inventory.postman_collection.json` (Import, lalu **Run collection** pada database yang sudah di-seed; koleksi ini menambah data uji).
 
 ## Pengujian
 
@@ -103,7 +198,3 @@ php artisan test
 ```
 
 Tes mencakup alur CRUD master data dan transaksi, perhitungan stok, validasi transaksi, pembatasan role, dashboard, filter laporan, ekspor CSV, dan API Sanctum.
-
-## Frontend dan Integrasi API
-
-Halaman material, kategori, supplier, dan material masuk/keluar melakukan CRUD, pencarian, dan pagination lewat Fetch API ke `/api` (`resources/js/crud.js`). Halaman web memakai sesi login Sanctum dan token CSRF; klien luar seperti Postman memakai Bearer token. Jalankan `npm run build` setelah mengambil perubahan frontend.
