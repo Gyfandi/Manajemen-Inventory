@@ -19,7 +19,7 @@
     <x-alert type="warning" class="mb-6" :dismissible="false">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <span>
-                Terdapat <strong class="font-semibold">{{ $stokMenipis->count() }} material</strong> dengan stok menipis (5 unit atau kurang) yang perlu segera diperhatikan.
+                Terdapat <strong class="font-semibold">{{ $jumlahMenipis }} material</strong> dengan stok menipis (5 unit atau kurang) yang perlu segera diperhatikan.
             </span>
             <a href="{{ route('web.material.index') }}" class="font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950 shrink-0">
                 Periksa stok material

@@ -27,8 +27,5 @@
             @include('profile.partials.update-password-form')
         </section>
 
-        <section class="ui-card p-5 sm:p-6 border-red-200">
-            @include('profile.partials.delete-user-form')
-        </section>
     </div>
 </x-app-layout>

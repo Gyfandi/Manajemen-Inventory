@@ -66,6 +66,40 @@ class AksesTest extends TestCase
         $this->assertTrue(Owner::where('user_id', $user->id)->exists());
     }
 
+    public function test_owner_aktif_terakhir_tidak_bisa_dihapus_atau_dipindah(): void
+    {
+        $admin = $this->akun('admin');
+        $owner = $this->akun('owner');
+
+        $this->actingAs($admin)->delete("/admin/users/{$owner->id}")->assertSessionHas('error');
+        $this->put("/admin/users/{$owner->id}", [
+            'name' => 'X', 'username' => $owner->username, 'email' => $owner->email, 'role' => 'sekretaris',
+        ])->assertSessionHasErrors('role');
+        $this->assertSame('owner', $owner->fresh()->role);
+    }
+
+    public function test_ubah_profil_ikut_ke_data_sekretaris(): void
+    {
+        $user = $this->akun('sekretaris');
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Nama Baru', 'email' => 'baru@x.com'])->assertSessionHasNoErrors();
+
+        $this->assertSame('Nama Baru', Secretary::where('user_id', $user->id)->value('nama'));
+    }
+
+    public function test_jumlah_stok_menipis_dan_contoh_data(): void
+    {
+        $this->withoutVite();
+        $this->seed();
+        $kategori = \App\Models\Category::first()->id;
+        foreach (range(1, 7) as $i) {
+            \App\Models\Material::create(['kode_material' => "X{$i}", 'nama_material' => "X{$i}", 'kategori_id' => $kategori, 'satuan' => 'Pcs']);
+        }
+
+        // 7 material baru + Kawat Las (stok 3).
+        $this->actingAs(User::where('role', 'admin')->first())->get('/admin/dashboard')->assertViewHas('jumlahMenipis', 8);
+    }
+
     public function test_admin_tidak_bisa_menghapus_akun_sendiri(): void
     {
         $admin = $this->akun('admin');
