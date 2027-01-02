@@ -43,7 +43,6 @@
                 $f('nama_material', 'Nama Material', 'text', true),
                 $f('kategori_id', 'Kategori', 'select', true, ['source' => ['url' => '/api/categories', 'label' => ['nama_kategori'], 'paginated' => true]]),
                 $f('supplier_id', 'Supplier', 'select', false, ['source' => ['url' => '/api/suppliers', 'label' => ['nama_supplier'], 'paginated' => true]]),
-                $f('stok', 'Stok Awal', 'number', false, ['step' => '1', 'createOnly' => true]),
                 $f('satuan', 'Satuan', 'select', true, ['options' => $satuan]),
                 $f('deskripsi', 'Deskripsi', 'textarea'),
             ],
@@ -138,7 +137,7 @@
                 <p class="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" x-show="pesanForm" x-text="pesanForm" role="alert"></p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <template x-for="f in config.fields" :key="f.name">
-                        <div x-show="tampilField(f)" :class="(f.type === 'textarea' || f.name === 'material_id') && 'sm:col-span-2'">
+                        <div :class="(f.type === 'textarea' || f.name === 'material_id') && 'sm:col-span-2'">
                             <label class="ui-label" :for="'f_' + f.name" x-text="f.label + (f.required ? ' *' : '')"></label>
                             <template x-if="f.type === 'select'">
                                 <select class="ui-select" :id="'f_' + f.name" :data-field="f.name" x-model="form[f.name]" :required="f.required">

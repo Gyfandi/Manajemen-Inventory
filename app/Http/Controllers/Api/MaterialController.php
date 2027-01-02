@@ -39,12 +39,13 @@ class MaterialController extends Controller
             'nama_material' => ['required', 'string', 'max:150'],
             'kategori_id' => ['required', 'integer', 'exists:categories,id'],
             'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
-            'stok' => ['nullable', 'integer', 'min:0'],
+            // Material baru mulai dari 0, stok hanya berasal dari transaksi.
+            'stok' => ['prohibited'],
             'satuan' => ['required', 'string', 'max:30'],
             'deskripsi' => ['nullable', 'string'],
-        ]);
+        ], ['stok.prohibited' => 'Stok hanya bisa diubah lewat transaksi material masuk atau keluar.']);
 
-        $data['stok'] = $data['stok'] ?? 0;
+        $data['stok'] = 0;
         $material = Material::create($data);
 
         return response()->json([
